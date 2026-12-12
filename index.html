@@ -1100,9 +1100,29 @@ function doGet(e) {
         // ==================== INITIALIZATION ====================
         window.onload = function () {
             document.getElementById('gas-code-snippet').textContent = GAS_SCRIPT_TEMPLATE;
+            purgeLegacyDemoData();
             renderAll();
             lucide.createIcons();
         };
+
+        // Hapus otomatis sisa data demo bawaan versi lama (Honda BeAT AB 1234 XY & Avanza AB 8899 KZ)
+        function purgeLegacyDemoData() {
+            const hasOldDemo = store.vehicles.some(v =>
+                (v.settings?.plate === 'AB 1234 XY' && v.fuelLogs?.some(f => f.id === 'f1')) ||
+                (v.settings?.plate === 'AB 8899 KZ' && v.fuelLogs?.some(f => f.id === 'fm1'))
+            );
+            if (hasOldDemo) {
+                store.vehicles = store.vehicles.filter(v =>
+                    !(v.settings?.plate === 'AB 1234 XY' && v.fuelLogs?.some(f => f.id === 'f1')) &&
+                    !(v.settings?.plate === 'AB 8899 KZ' && v.fuelLogs?.some(f => f.id === 'fm1'))
+                );
+                if (store.vehicles.length === 0) {
+                    store.vehicles = JSON.parse(JSON.stringify(DEFAULT_STORE.vehicles));
+                }
+                store.activeVehicleId = store.vehicles[0].id;
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+            }
+        }
 
         function loadStore() {
             try {
@@ -2285,13 +2305,22 @@ function doGet(e) {
         }
 
         function confirmClearLocalDatabase() {
-            openConfirmDialog('Hapus Database Lokal?', 'Seluruh riwayat BBM, servis, dan profil kendaraan di perangkat ini akan dihapus bersih.', () => {
+            openConfirmDialog('Hapus Database Lokal?', 'Seluruh riwayat BBM, servis, dan profil kendaraan di perangkat ini (serta cadangan lama di Sheets) akan dikosongkan.', () => {
+                const preservedGasUrl = store.globalSettings?.gasUrl || '';
+                const preservedWhatsapp = store.globalSettings?.whatsapp || '';
                 localStorage.removeItem(STORAGE_KEY);
                 localStorage.removeItem(LEGACY_STORAGE_KEY);
                 store = JSON.parse(JSON.stringify(DEFAULT_STORE));
+                store.globalSettings.gasUrl = preservedGasUrl;
+                store.globalSettings.whatsapp = preservedWhatsapp;
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
                 renderAll();
-                showToast('Database lokal berhasil dikosongkan!');
+                if (preservedGasUrl) {
+                    syncWithGoogleSheets(true);
+                    showToast('Database lokal & Google Sheets dikosongkan!');
+                } else {
+                    showToast('Database lokal berhasil dikosongkan!');
+                }
             });
         }
 
