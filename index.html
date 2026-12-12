@@ -1,0 +1,2554 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>OtoLog — Rekap Biaya, BBM & Servis Kendaraan</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- Chart.js untuk Grafik Tren -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            900: '#1e3a8a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom scrollbar & mobile polish */
+        body {
+            background-color: #f1f5f9;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .safe-pb {
+            padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+        }
+        .glass-nav {
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+        @keyframes slideUp {
+            from { transform: translateY(100%); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .animate-slide-up {
+            animation: slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes spinSlow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .animate-spin-slow {
+            animation: spinSlow 1.2s linear infinite;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-brand-100 selection:text-brand-900">
+
+    <!-- Mobile-First App Container -->
+    <div class="max-w-md mx-auto min-h-screen bg-slate-50 shadow-2xl shadow-slate-300/60 relative flex flex-col">
+        
+        <!-- Top App Header -->
+        <header class="sticky top-0 z-30 bg-gradient-to-r from-white via-amber-50/75 to-slate-900/15 backdrop-blur-md border-b border-slate-200/80 px-4 py-3 flex items-center justify-between overflow-hidden relative">
+            
+            <!-- Ilustrasi Honda BeAT Hitam Kuning dengan Efek Gradasi -->
+            <div id="header-beat-artwork" class="pointer-events-none absolute right-14 -bottom-2 w-44 h-20 opacity-85 transition-opacity duration-300" style="-webkit-mask-image: linear-gradient(to right, transparent 0%, rgba(0,0,0,0.45) 35%, rgba(0,0,0,0.95) 100%); mask-image: linear-gradient(to right, transparent 0%, rgba(0,0,0,0.45) 35%, rgba(0,0,0,0.95) 100%);">
+                <svg viewBox="0 0 240 110" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-full object-contain drop-shadow-sm">
+                    <defs>
+                        <linearGradient id="beatGlow" x1="40" y1="10" x2="220" y2="95" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#FACC15" stop-opacity="0"/>
+                            <stop offset="55%" stop-color="#FACC15" stop-opacity="0.32"/>
+                            <stop offset="100%" stop-color="#0F172A" stop-opacity="0.28"/>
+                        </linearGradient>
+                        <linearGradient id="beatBodyBlack" x1="50" y1="20" x2="200" y2="85" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#334155"/>
+                            <stop offset="50%" stop-color="#0F172A"/>
+                            <stop offset="100%" stop-color="#020617"/>
+                        </linearGradient>
+                        <linearGradient id="beatYellowStripe" x1="65" y1="30" x2="185" y2="70" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#FEF08A"/>
+                            <stop offset="45%" stop-color="#FACC15"/>
+                            <stop offset="100%" stop-color="#EAB308"/>
+                        </linearGradient>
+                    </defs>
+                    <!-- Aura Gradasi Hitam-Kuning -->
+                    <ellipse cx="145" cy="62" rx="85" ry="42" fill="url(#beatGlow)"/>
+                    
+                    <!-- Roda Belakang -->
+                    <circle cx="64" cy="82" r="20" fill="#0F172A" stroke="#1E293B" stroke-width="3"/>
+                    <circle cx="64" cy="82" r="11" fill="#334155" stroke="#FACC15" stroke-width="1.5" stroke-dasharray="4 3"/>
+                    <circle cx="64" cy="82" r="4" fill="#0F172A"/>
+
+                    <!-- Roda Depan -->
+                    <circle cx="184" cy="82" r="20" fill="#0F172A" stroke="#1E293B" stroke-width="3"/>
+                    <circle cx="184" cy="82" r="11" fill="#334155" stroke="#FACC15" stroke-width="1.5" stroke-dasharray="4 3"/>
+                    <circle cx="184" cy="82" r="4" fill="#0F172A"/>
+
+                    <!-- Shock Depan & Knalpot -->
+                    <path d="M161 36L184 82" stroke="#475569" stroke-width="5" stroke-linecap="round"/>
+                    <path d="M163 42L182 79" stroke="#FACC15" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M52 76L95 70L98 78L54 83Z" fill="#1E293B"/>
+                    <path d="M56 77L92 72" stroke="#FACC15" stroke-width="1.5"/>
+
+                    <!-- Jok & Behel Belakang -->
+                    <path d="M44 43C58 41 82 42 104 45L101 51H46L44 43Z" fill="#1E293B"/>
+                    <path d="M35 42L47 43L45 47L33 46Z" fill="#FACC15"/>
+
+                    <!-- Bodi Samping Utama Honda BeAT (Hitam) -->
+                    <path d="M43 49L103 50L116 74H142L152 38L172 43L178 66L154 82H95L62 66L43 49Z" fill="url(#beatBodyBlack)"/>
+                    
+                    <!-- Striping Kuning Sporty Khas BeAT -->
+                    <path d="M52 52L99 54L106 64L64 60L52 52Z" fill="url(#beatYellowStripe)"/>
+                    <path d="M153 43L169 47L172 60L151 54L153 43Z" fill="url(#beatYellowStripe)"/>
+                    <path d="M112 73H143L145 77H110L112 73Z" fill="#FACC15"/>
+
+                    <!-- Batok Kepala, Lampu Depan & Spion -->
+                    <path d="M148 25L168 27L165 38L146 36L148 25Z" fill="#0F172A"/>
+                    <path d="M165 28L171 33L165 37V28Z" fill="#FEF08A"/>
+                    <path d="M152 25L144 13L135 12" stroke="#0F172A" stroke-width="2.5" stroke-linecap="round"/>
+                    <ellipse cx="134" cy="12" rx="5" ry="2.5" fill="#1E293B" stroke="#FACC15" stroke-width="1"/>
+                </svg>
+            </div>
+
+            <button onclick="openVehicleSwitcherModal()" class="relative z-10 flex items-center gap-2.5 text-left group active:scale-[0.98] transition">
+                <div id="header-logo-box" class="w-10 h-10 rounded-xl bg-gradient-to-br from-slate-900 via-slate-800 to-amber-500 text-amber-300 flex items-center justify-center shadow-md shadow-slate-900/20 border border-amber-400/40 shrink-0">
+                    <!-- Logo Sepeda Motor SVG -->
+                    <svg id="header-motor-logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6">
+                        <circle cx="5.5" cy="17.5" r="3.5"/>
+                        <circle cx="18.5" cy="17.5" r="3.5"/>
+                        <path d="M15 6h2l1.5 5.5"/>
+                        <path d="M5.5 17.5 9 11h5l2.5 6.5"/>
+                        <path d="M9 11 7.5 8H5"/>
+                        <path d="M12 11v4h3"/>
+                    </svg>
+                    <i id="header-car-logo" data-lucide="car" class="w-5 h-5 hidden"></i>
+                </div>
+                <div class="bg-white/65 backdrop-blur-xs px-2 py-0.5 rounded-lg">
+                    <div class="flex items-center gap-1.5">
+                        <h1 class="font-display font-bold text-base text-slate-900 leading-tight group-hover:text-brand-600 transition" id="header-vehicle-name">Honda BeAT</h1>
+                        <i data-lucide="chevrons-up-down" class="w-3.5 h-3.5 text-slate-500"></i>
+                        <span id="sync-status-dot" class="w-2 h-2 rounded-full bg-amber-400" title="Mode Offline / LocalStorage"></span>
+                    </div>
+                    <p class="text-[11px] font-semibold text-slate-600" id="header-vehicle-plate">AB 1234 XY • Odo: 14.850 km</p>
+                </div>
+            </button>
+
+            <div class="relative z-10 flex items-center gap-1 bg-white/75 backdrop-blur-xs rounded-xl p-0.5 border border-white/60 shadow-2xs">
+                <!-- Sync Button -->
+                <button onclick="syncWithGoogleSheets()" id="btn-sync-header" class="p-2 rounded-lg text-slate-700 hover:bg-white active:scale-95 transition relative" title="Sinkronisasi Google Sheets">
+                    <i data-lucide="cloud-upload" class="w-5 h-5"></i>
+                </button>
+                <!-- Notification Center Button -->
+                <button onclick="openNotificationModal()" class="p-2 rounded-lg text-slate-700 hover:bg-white active:scale-95 transition relative" title="Pusat Notifikasi & Pengingat">
+                    <i data-lucide="bell" class="w-5 h-5"></i>
+                    <span id="notif-badge" class="hidden absolute top-1.5 right-1.5 w-2.5 h-2.5 bg-rose-500 border-2 border-white rounded-full"></span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Content Views -->
+        <main class="flex-1 px-4 pt-4 safe-pb space-y-5">
+            
+            <!-- ==================== TAB 1: DASHBOARD ==================== -->
+            <section id="view-dashboard" class="space-y-4">
+                
+                <!-- Dynamic Alert Banner Container -->
+                <div id="dashboard-alerts" class="space-y-2.5"></div>
+
+                <!-- Hero Odometer & Efficiency Card -->
+                <div class="bg-gradient-to-br from-slate-900 via-slate-800 to-brand-950 rounded-2xl p-4 text-white shadow-lg shadow-slate-900/15 relative overflow-hidden">
+                    <div class="absolute -right-6 -top-6 w-28 h-28 bg-brand-500/15 rounded-full blur-xl"></div>
+                    <div class="flex justify-between items-start mb-3">
+                        <div>
+                            <span class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Odometer Terkini</span>
+                            <div class="flex items-baseline gap-1.5 mt-0.5">
+                                <span id="dash-odometer" class="font-display text-2xl font-extrabold tracking-tight">14.850</span>
+                                <span class="text-xs text-slate-400 font-medium">km</span>
+                            </div>
+                        </div>
+                        <div id="dash-efficiency-badge" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 flex items-center gap-1">
+                            <i data-lucide="leaf" class="w-3.5 h-3.5"></i>
+                            <span>Sangat Irit</span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3 pt-3 border-t border-white/10">
+                        <div>
+                            <span class="text-[11px] text-slate-400 block">Rata-rata Konsumsi</span>
+                            <div class="flex items-baseline gap-1 mt-0.5">
+                                <span id="dash-avg-kml" class="font-display text-lg font-bold text-white">44,2</span>
+                                <span class="text-xs text-slate-300">km/L</span>
+                            </div>
+                            <span id="dash-target-kml" class="text-[10px] text-slate-400">Target: 42,0 km/L</span>
+                        </div>
+                        <div>
+                            <span class="text-[11px] text-slate-400 block">Biaya Per Kilometer</span>
+                            <div class="flex items-baseline gap-1 mt-0.5">
+                                <span id="dash-cost-per-km" class="font-display text-lg font-bold text-amber-300">Rp 345</span>
+                                <span class="text-xs text-slate-300">/km</span>
+                            </div>
+                            <span class="text-[10px] text-slate-400">BBM + Perawatan</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Summary Cost Cards (Grid 2 Cols) -->
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-sm">
+                        <div class="flex items-center justify-between mb-2">
+                            <div class="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                                <i data-lucide="fuel" class="w-4 h-4"></i>
+                            </div>
+                            <span class="text-[11px] font-semibold text-slate-400" id="dash-fuel-liters">0 L</span>
+                        </div>
+                        <p class="text-xs text-slate-500 font-medium">Total Beli BBM</p>
+                        <p class="font-display font-bold text-base text-slate-900 mt-0.5" id="dash-total-fuel">Rp 0</p>
+                    </div>
+
+                    <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-sm">
+                        <div class="flex items-center justify-between mb-2">
+                            <div class="w-8 h-8 rounded-xl bg-blue-50 text-brand-600 flex items-center justify-center">
+                                <i data-lucide="wrench" class="w-4 h-4"></i>
+                            </div>
+                            <span class="text-[11px] font-semibold text-slate-400" id="dash-service-count">0x</span>
+                        </div>
+                        <p class="text-xs text-slate-500 font-medium">Total Servis & Part</p>
+                        <p class="font-display font-bold text-base text-slate-900 mt-0.5" id="dash-total-service">Rp 0</p>
+                    </div>
+                </div>
+
+                <!-- Total Overall Expense Bar -->
+                <div class="bg-white px-4 py-3 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                            <i data-lucide="wallet" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs text-slate-500 font-medium">Total Pengeluaran Kendaraan</p>
+                            <p class="font-display font-extrabold text-base text-slate-900" id="dash-total-all">Rp 0</p>
+                        </div>
+                    </div>
+                    <span class="text-xs font-semibold text-brand-600 bg-brand-50 px-2.5 py-1 rounded-lg" id="dash-total-distance">0 km tercatat</span>
+                </div>
+
+                <!-- Maintenance Health Progress Bars -->
+                <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm space-y-3.5">
+                    <div class="flex items-center justify-between">
+                        <h2 class="font-display font-bold text-sm text-slate-800 flex items-center gap-1.5">
+                            <i data-lucide="shield-check" class="w-4 h-4 text-brand-600"></i>
+                            Kesehatan & Jadwal Perawatan
+                        </h2>
+                        <button onclick="switchTab('settings')" class="text-xs text-brand-600 font-semibold hover:underline">Atur Interval</button>
+                    </div>
+
+                    <!-- Oil Change Progress -->
+                    <div class="space-y-1.5">
+                        <div class="flex justify-between text-xs">
+                            <span class="font-semibold text-slate-700 flex items-center gap-1.5">
+                                <span class="w-2 h-2 rounded-full bg-amber-500"></span> Ganti Oli Mesin
+                            </span>
+                            <span id="oil-status-text" class="font-semibold text-slate-600">Sisa 500 km</span>
+                        </div>
+                        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                            <div id="oil-progress-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-500" style="width: 65%"></div>
+                        </div>
+                        <div class="flex justify-between text-[11px] text-slate-400">
+                            <span id="oil-last-info">Terakhir: 13.000 km</span>
+                            <span id="oil-next-info">Target: 15.000 km</span>
+                        </div>
+                    </div>
+
+                    <!-- Routine Service Progress -->
+                    <div class="space-y-1.5 pt-1">
+                        <div class="flex justify-between text-xs">
+                            <span class="font-semibold text-slate-700 flex items-center gap-1.5">
+                                <span class="w-2 h-2 rounded-full bg-brand-500"></span> Servis Rutin & Tune-Up
+                            </span>
+                            <span id="service-status-text" class="font-semibold text-slate-600">Sisa 1.200 km</span>
+                        </div>
+                        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                            <div id="service-progress-bar" class="h-full bg-brand-500 rounded-full transition-all duration-500" style="width: 50%"></div>
+                        </div>
+                        <div class="flex justify-between text-[11px] text-slate-400">
+                            <span id="service-last-info">Terakhir: 12.000 km</span>
+                            <span id="service-next-info">Target: 16.000 km</span>
+                        </div>
+                    </div>
+
+                    <!-- Pajak STNK & SIM Countdown Cards -->
+                    <div class="pt-2 border-t border-slate-100 grid grid-cols-2 gap-2.5">
+                        <div id="card-stnk-status" onclick="switchTab('settings')" class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 cursor-pointer hover:border-brand-300 transition">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1">
+                                    <i data-lucide="file-text" class="w-3 h-3 text-brand-600"></i> Pajak STNK
+                                </span>
+                                <span id="stnk-days-badge" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700">-</span>
+                            </div>
+                            <p id="stnk-due-date-text" class="text-xs font-bold text-slate-800">Belum diatur</p>
+                            <p id="stnk-plate5-text" class="text-[10px] text-slate-400 mt-0.5">Kaleng 5 Thn: -</p>
+                        </div>
+
+                        <div id="card-sim-status" onclick="switchTab('settings')" class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 cursor-pointer hover:border-brand-300 transition">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1">
+                                    <i data-lucide="id-card" class="w-3 h-3 text-indigo-600"></i> Masa SIM
+                                </span>
+                                <span id="sim-days-badge" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700">-</span>
+                            </div>
+                            <p id="sim-due-date-text" class="text-xs font-bold text-slate-800">Belum diatur</p>
+                            <p id="sim-type-text" class="text-[10px] text-slate-400 mt-0.5">SIM C / A</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Analytics Chart Card -->
+                <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
+                    <div class="flex items-center justify-between mb-3">
+                        <h2 class="font-display font-bold text-sm text-slate-800">Grafik Konsumsi BBM (km/L)</h2>
+                        <span class="text-[11px] font-medium text-slate-400">6 Pengisian Terakhir</span>
+                    </div>
+                    <div class="h-44 w-full">
+                        <canvas id="efficiencyChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Recent Activity Feed -->
+                <div class="space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <h2 class="font-display font-bold text-sm text-slate-800">Aktivitas Terbaru</h2>
+                        <button onclick="switchTab('fuel')" class="text-xs font-semibold text-brand-600">Lihat Semua</button>
+                    </div>
+                    <div id="recent-activities-list" class="space-y-2.5"></div>
+                </div>
+            </section>
+
+            <!-- ==================== TAB 2: REKAP BBM ==================== -->
+            <section id="view-fuel" class="hidden space-y-4">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h2 class="font-display font-bold text-lg text-slate-900">Riwayat & Analisa BBM</h2>
+                        <p class="text-xs text-slate-500">Pantau efisiensi km/liter & bukti struk</p>
+                    </div>
+                    <button onclick="openFuelModal()" class="bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold px-3.5 py-2.5 rounded-xl shadow-md shadow-brand-600/20 flex items-center gap-1.5 active:scale-95 transition">
+                        <i data-lucide="plus" class="w-4 h-4"></i> Catat BBM
+                    </button>
+                </div>
+
+                <!-- Fuel Analytics Mini Banner -->
+                <div class="bg-amber-50 border border-amber-200/80 rounded-2xl p-3.5 flex items-center justify-between gap-3">
+                    <div class="space-y-0.5">
+                        <span class="text-[11px] font-semibold text-amber-800 uppercase tracking-wide">Analisa Performa BBM</span>
+                        <p class="text-xs text-amber-900 leading-relaxed" id="fuel-analysis-summary">Konsumsi rata-rata 44,2 km/L tergolong <b>Irit</b>.</p>
+                    </div>
+                    <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+                        <i data-lucide="flame" class="w-5 h-5"></i>
+                    </div>
+                </div>
+
+                <!-- Fuel List -->
+                <div id="fuel-list-container" class="space-y-3"></div>
+            </section>
+
+            <!-- ==================== TAB 3: REKAP SERVIS & SPAREPART ==================== -->
+            <section id="view-service" class="hidden space-y-4">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h2 class="font-display font-bold text-lg text-slate-900">Servis & Sparepart</h2>
+                        <p class="text-xs text-slate-500">Catatan perawatan & rincian penggantian part</p>
+                    </div>
+                    <button onclick="openServiceModal()" class="bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold px-3.5 py-2.5 rounded-xl shadow-md shadow-brand-600/20 flex items-center gap-1.5 active:scale-95 transition">
+                        <i data-lucide="plus" class="w-4 h-4"></i> Catat Servis
+                    </button>
+                </div>
+
+                <!-- Service Expense Chart -->
+                <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
+                    <h3 class="font-display font-bold text-xs text-slate-700 mb-2">Perbandingan Biaya BBM vs Servis</h3>
+                    <div class="h-36 w-full flex items-center justify-center">
+                        <canvas id="expensePieChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Service List -->
+                <div id="service-list-container" class="space-y-3"></div>
+            </section>
+
+            <!-- ==================== TAB 4: PENGATURAN & SPREADSHEET ==================== -->
+            <section id="view-settings" class="hidden space-y-4">
+                <div>
+                    <h2 class="font-display font-bold text-lg text-slate-900">Pengaturan & Garasi</h2>
+                    <p class="text-xs text-slate-500">Profil kendaraan aktif, pajak STNK/SIM & Google Sheets</p>
+                </div>
+
+                <!-- Multi-Vehicle Garage Bar -->
+                <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-display font-bold text-sm text-slate-800 flex items-center gap-2">
+                            <i data-lucide="warehouse" class="w-4 h-4 text-brand-600"></i> Garasi Kendaraan Saya
+                        </h3>
+                        <button type="button" onclick="openAddVehicleModal()" class="text-xs font-semibold text-brand-600 bg-brand-50 hover:bg-brand-100 px-2.5 py-1.5 rounded-xl flex items-center gap-1 transition">
+                            <i data-lucide="plus" class="w-3.5 h-3.5"></i> Tambah Unit
+                        </button>
+                    </div>
+                    <div id="settings-garage-list" class="space-y-2"></div>
+                </div>
+
+                <!-- Vehicle & Target Settings Form -->
+                <form id="settings-form" onsubmit="saveSettings(event)" class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm space-y-3.5">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+                        <h3 class="font-display font-bold text-sm text-slate-800 flex items-center gap-2">
+                            <i data-lucide="car" class="w-4 h-4 text-brand-600"></i> Profil Kendaraan Aktif
+                        </h3>
+                        <button type="button" id="btn-delete-vehicle" onclick="confirmDeleteActiveVehicle()" class="text-[11px] font-semibold text-rose-600 hover:underline hidden">
+                            Hapus Unit Ini
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2.5">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Jenis</label>
+                            <select id="set-type" class="w-full px-2.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-brand-500">
+                                <option value="motor">Motor</option>
+                                <option value="mobil">Mobil</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Unit</label>
+                            <input type="text" id="set-name" required class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-brand-500" placeholder="Vario 160">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Plat Nomor</label>
+                            <input type="text" id="set-plate" required class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-brand-500" placeholder="AB 1234 XY">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2.5">
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-700 mb-1">Interval Oli (km)</label>
+                            <input type="number" id="set-oil-interval" required min="500" step="100" class="w-full px-2.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-brand-500">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-700 mb-1">Interval Servis</label>
+                            <input type="number" id="set-service-interval" required min="1000" step="500" class="w-full px-2.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-brand-500">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-700 mb-1">Target km/L</label>
+                            <input type="number" id="set-target-kml" required min="1" step="0.5" class="w-full px-2.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-brand-500">
+                        </div>
+                    </div>
+
+                    <!-- Pengingat Pajak STNK & SIM -->
+                    <div class="pt-2 border-t border-slate-100 space-y-3">
+                        <h4 class="font-display font-bold text-xs text-slate-800 flex items-center gap-1.5">
+                            <i data-lucide="calendar-clock" class="w-4 h-4 text-amber-600"></i> Jadwal Pajak STNK & Masa Berlaku SIM
+                        </h4>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-700 mb-1">Pajak Tahunan STNK</label>
+                                <input type="date" id="set-stnk-annual" class="w-full px-2.5 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-brand-500">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-700 mb-1">Ganti Kaleng (5 Thn)</label>
+                                <input type="date" id="set-stnk-5year" class="w-full px-2.5 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-brand-500">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-700 mb-1">Jenis SIM Pengendara</label>
+                                <select id="set-sim-type" class="w-full px-2.5 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-brand-500">
+                                    <option value="SIM C">SIM C (Motor)</option>
+                                    <option value="SIM A">SIM A (Mobil)</option>
+                                    <option value="SIM A & C">SIM A & SIM C</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-700 mb-1">Masa Berlaku SIM</label>
+                                <input type="date" id="set-sim-expiry" class="w-full px-2.5 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-brand-500">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Nomor WhatsApp Pengingat (Opsional)</label>
+                        <input type="tel" id="set-whatsapp" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-brand-500" placeholder="Contoh: 6281234567890">
+                        <p class="text-[10px] text-slate-400 mt-1">Gunakan kode negara 62 tanpa tanda + untuk kirim pengingat servis & pajak via WA.</p>
+                    </div>
+
+                    <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs py-2.5 rounded-xl transition active:scale-[0.99]">
+                        Simpan Pengaturan Kendaraan
+                    </button>
+                </form>
+
+                <!-- Google Spreadsheet Database Integration Card -->
+                <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm space-y-3.5">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+                        <h3 class="font-display font-bold text-sm text-slate-800 flex items-center gap-2">
+                            <i data-lucide="sheet" class="w-4 h-4 text-emerald-600"></i> Database Google Spreadsheet
+                        </h3>
+                        <span id="sheet-connection-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-700">Mode Offline</span>
+                    </div>
+
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        Hubungkan aplikasi ini dengan <b>Google Sheets</b> milik Anda secara gratis menggunakan Google Apps Script agar seluruh data BBM, servis, dan pengeluaran tersimpan otomatis di spreadsheet.
+                    </p>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">URL Web App Google Apps Script</label>
+                        <input type="url" id="set-gas-url" class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500 font-mono" placeholder="https://script.google.com/macros/s/.../exec">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <button type="button" onclick="saveGasUrl()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs py-2.5 rounded-xl flex items-center justify-center gap-1.5 transition">
+                            <i data-lucide="link" class="w-3.5 h-3.5"></i> Hubungkan & Kirim
+                        </button>
+                        <button type="button" onclick="openGasCodeModal()" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-semibold text-xs py-2.5 rounded-xl flex items-center justify-center gap-1.5 border border-emerald-200 transition">
+                            <i data-lucide="code-2" class="w-3.5 h-3.5"></i> Lihat Kode Script
+                        </button>
+                    </div>
+
+                    <button type="button" onclick="pullFromGoogleSheets()" class="w-full bg-blue-50 hover:bg-blue-100 text-brand-700 font-semibold text-xs py-2.5 rounded-xl flex items-center justify-center gap-1.5 border border-blue-200 transition">
+                        <i data-lucide="cloud-download" class="w-3.5 h-3.5"></i> Tarik Data dari Google Sheets
+                    </button>
+
+                    <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
+                        <button type="button" onclick="exportToCSV()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs py-2.5 rounded-xl flex items-center justify-center gap-1.5 transition">
+                            <i data-lucide="download" class="w-3.5 h-3.5"></i> Unduh CSV
+                        </button>
+                        <button type="button" onclick="confirmResetDemo()" class="flex-1 bg-rose-50 hover:bg-rose-100 text-rose-600 font-semibold text-xs py-2.5 rounded-xl flex items-center justify-center gap-1.5 transition">
+                            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset Data Demo
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Floating Quick Action Button (Center) & Bottom Navigation Bar -->
+        <nav class="fixed bottom-0 left-0 right-0 z-40 max-w-md mx-auto glass-nav border-t border-slate-200/90 px-2 py-1.5 flex items-center justify-around">
+            <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-btn flex flex-col items-center justify-center py-1.5 px-3 rounded-xl text-brand-600 transition">
+                <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+                <span class="text-[10px] font-semibold mt-0.5">Beranda</span>
+            </button>
+
+            <button onclick="switchTab('fuel')" id="nav-fuel" class="nav-btn flex flex-col items-center justify-center py-1.5 px-3 rounded-xl text-slate-400 hover:text-slate-600 transition">
+                <i data-lucide="fuel" class="w-5 h-5"></i>
+                <span class="text-[10px] font-semibold mt-0.5">BBM</span>
+            </button>
+
+            <!-- Center Quick Add Trigger -->
+            <button onclick="openQuickAddMenu()" aria-label="Tambah Catatan Baru" class="w-12 h-12 -mt-6 rounded-2xl bg-gradient-to-tr from-brand-600 to-indigo-600 text-white shadow-lg shadow-brand-600/35 flex items-center justify-center active:scale-90 transition border-2 border-white">
+                <i data-lucide="plus" class="w-6 h-6"></i>
+            </button>
+
+            <button onclick="switchTab('service')" id="nav-service" class="nav-btn flex flex-col items-center justify-center py-1.5 px-3 rounded-xl text-slate-400 hover:text-slate-600 transition">
+                <i data-lucide="wrench" class="w-5 h-5"></i>
+                <span class="text-[10px] font-semibold mt-0.5">Servis</span>
+            </button>
+
+            <button onclick="switchTab('settings')" id="nav-settings" class="nav-btn flex flex-col items-center justify-center py-1.5 px-3 rounded-xl text-slate-400 hover:text-slate-600 transition">
+                <i data-lucide="sliders-horizontal" class="w-5 h-5"></i>
+                <span class="text-[10px] font-semibold mt-0.5">Pengaturan</span>
+            </button>
+        </nav>
+
+        <!-- ==================== MODALS ==================== -->
+
+        <!-- 1. Quick Add Action Sheet -->
+        <div id="modal-quick-add" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-end justify-center" onclick="closeModal('modal-quick-add')">
+            <div class="bg-white w-full max-w-md rounded-t-3xl p-5 space-y-3 animate-slide-up" onclick="event.stopPropagation()">
+                <div class="w-10 h-1 bg-slate-200 rounded-full mx-auto mb-1"></div>
+                <h3 class="font-display font-bold text-base text-slate-900 text-center">Catat Pengeluaran Baru</h3>
+                <div class="grid grid-cols-2 gap-3 pt-2">
+                    <button onclick="closeModal('modal-quick-add'); openFuelModal()" class="p-4 rounded-2xl bg-amber-50 border border-amber-200/80 flex flex-col items-center gap-2 text-center active:scale-95 transition">
+                        <div class="w-11 h-11 rounded-xl bg-amber-500 text-white flex items-center justify-center shadow-sm">
+                            <i data-lucide="fuel" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <p class="font-bold text-sm text-slate-900">Isi BBM</p>
+                            <p class="text-[11px] text-slate-500">Catat liter, harga & struk</p>
+                        </div>
+                    </button>
+
+                    <button onclick="closeModal('modal-quick-add'); openServiceModal()" class="p-4 rounded-2xl bg-blue-50 border border-blue-200/80 flex flex-col items-center gap-2 text-center active:scale-95 transition">
+                        <div class="w-11 h-11 rounded-xl bg-brand-600 text-white flex items-center justify-center shadow-sm">
+                            <i data-lucide="wrench" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <p class="font-bold text-sm text-slate-900">Servis / Part</p>
+                            <p class="text-[11px] text-slate-500">Ganti oli & sparepart</p>
+                        </div>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- 2. Modal Input / Edit BBM -->
+        <div id="modal-fuel" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center">
+            <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl max-h-[92vh] overflow-y-auto p-5 space-y-4 animate-slide-up">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                    <div class="flex items-center gap-2">
+                        <div class="w-8 h-8 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center">
+                            <i data-lucide="fuel" class="w-4 h-4"></i>
+                        </div>
+                        <h3 id="modal-fuel-title" class="font-display font-bold text-base text-slate-900">Catat Pembelian BBM</h3>
+                    </div>
+                    <button onclick="closeModal('modal-fuel')" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+
+                <form id="form-fuel" onsubmit="handleFuelSubmit(event)" class="space-y-3.5">
+                    <input type="hidden" id="fuel-edit-id" value="">
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal</label>
+                            <input type="date" id="fuel-date" required class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-brand-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Odometer (km)</label>
+                            <input type="number" id="fuel-odo" required min="1" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-brand-500" placeholder="14950">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Jenis BBM</label>
+                            <select id="fuel-type" onchange="autoCalcFuelPrice(true)" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-brand-500">
+                                <option value="Pertalite">Pertalite (RON 90)</option>
+                                <option value="Pertamax" selected>Pertamax (RON 92)</option>
+                                <option value="Pertamax Turbo">Pertamax Turbo (RON 98)</option>
+                                <option value="Shell Super">Shell Super</option>
+                                <option value="Shell V-Power">Shell V-Power</option>
+                                <option value="BP 92">BP 92</option>
+                                <option value="Solar / Dex">Solar / Pertamina Dex</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Jumlah Liter</label>
+                            <input type="number" id="fuel-liters" required step="0.01" min="0.1" oninput="autoCalcFuelPrice(false)" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-brand-500" placeholder="4.25">
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <label class="block text-xs font-semibold text-slate-700">Total Harga (Rp)</label>
+                            <span id="fuel-price-per-liter" class="text-[11px] font-medium text-slate-400">Estimasi: Rp 12.500/L</span>
+                        </div>
+                        <input type="number" id="fuel-cost" required min="1000" step="100" oninput="updatePricePerLiterDisplay()" class="w-full px-3 py-2.5 text-sm font-bold bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-brand-500" placeholder="55000">
+                    </div>
+
+                    <!-- Bukti Foto Struk BBM -->
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Foto Bukti Struk / Dispenser SPBU</label>
+                        <label class="flex flex-col items-center justify-center w-full h-28 border-2 border-dashed border-slate-300 rounded-2xl cursor-pointer bg-slate-50 hover:bg-slate-100 transition overflow-hidden relative">
+                            <div id="receipt-placeholder" class="flex flex-col items-center justify-center py-3 text-center px-4">
+                                <i data-lucide="camera" class="w-6 h-6 text-slate-400 mb-1"></i>
+                                <span class="text-xs font-medium text-slate-600">Ambil Foto Struk atau Pilih Galeri</span>
+                                <span class="text-[10px] text-slate-400">Otomatis dikompres agar ringan</span>
+                            </div>
+                            <img id="receipt-preview" class="hidden w-full h-full object-cover" alt="Preview Struk">
+                            <input type="file" id="fuel-receipt-input" accept="image/*" capture="environment" class="hidden" onchange="handleReceiptImage(event)">
+                        </label>
+                    </div>
+
+                    <div class="flex items-center gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200/70">
+                        <input type="checkbox" id="fuel-fulltank" checked class="w-4 h-4 text-brand-600 rounded">
+                        <label for="fuel-fulltank" class="text-xs text-slate-700 font-medium">Pengisian Penuh (Full-to-Full) untuk hitung km/L akurat</label>
+                    </div>
+
+                    <button type="submit" id="btn-submit-fuel" class="w-full bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm py-3 rounded-xl shadow-lg shadow-brand-600/25 transition active:scale-[0.99]">
+                        Simpan Catatan BBM
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- 3. Modal Input / Edit Servis & Sparepart -->
+        <div id="modal-service" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center">
+            <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl max-h-[92vh] overflow-y-auto p-5 space-y-4 animate-slide-up">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                    <div class="flex items-center gap-2">
+                        <div class="w-8 h-8 rounded-xl bg-blue-100 text-brand-600 flex items-center justify-center">
+                            <i data-lucide="wrench" class="w-4 h-4"></i>
+                        </div>
+                        <h3 id="modal-service-title" class="font-display font-bold text-base text-slate-900">Catat Servis & Sparepart</h3>
+                    </div>
+                    <button onclick="closeModal('modal-service')" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+
+                <form id="form-service" onsubmit="handleServiceSubmit(event)" class="space-y-3.5">
+                    <input type="hidden" id="srv-edit-id" value="">
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Servis</label>
+                            <input type="date" id="srv-date" required class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-brand-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Odometer (km)</label>
+                            <input type="number" id="srv-odo" required min="1" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-brand-500">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Bengkel</label>
+                            <input type="text" id="srv-workshop" required class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-brand-500" placeholder="AHASS / Bengkel Resmi">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Kategori Utama</label>
+                            <select id="srv-category" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-brand-500">
+                                <option value="Ganti Oli & Servis Rutin">Ganti Oli & Servis Rutin</option>
+                                <option value="Ganti Oli Saja">Ganti Oli Saja</option>
+                                <option value="Servis Rutin">Servis Rutin / Tune Up</option>
+                                <option value="Ganti Sparepart">Ganti Sparepart / Perbaikan</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Reset Maintenance Tracker Checkboxes -->
+                    <div class="bg-blue-50/70 p-3 rounded-xl border border-blue-100 space-y-2">
+                        <p class="text-[11px] font-bold text-blue-900">Perbarui Jadwal Pengingat Otomatis:</p>
+                        <div class="flex flex-wrap gap-3">
+                            <label class="flex items-center gap-1.5 text-xs text-slate-700 font-medium cursor-pointer">
+                                <input type="checkbox" id="srv-reset-oil" checked class="w-4 h-4 text-brand-600 rounded">
+                                Reset Siklus Ganti Oli
+                            </label>
+                            <label class="flex items-center gap-1.5 text-xs text-slate-700 font-medium cursor-pointer">
+                                <input type="checkbox" id="srv-reset-routine" checked class="w-4 h-4 text-brand-600 rounded">
+                                Reset Servis Rutin
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Dynamic Sparepart & Jasa List -->
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between">
+                            <label class="text-xs font-bold text-slate-700">Rincian Sparepart & Biaya Jasa</label>
+                            <button type="button" onclick="addPartRow()" class="text-xs font-semibold text-brand-600 hover:text-brand-700 flex items-center gap-1">
+                                <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i> Tambah Item
+                            </button>
+                        </div>
+                        
+                        <div id="parts-container" class="space-y-2">
+                            <!-- Part rows injected via JS -->
+                        </div>
+                    </div>
+
+                    <!-- Total Service Cost Display -->
+                    <div class="bg-slate-900 text-white p-3.5 rounded-xl flex items-center justify-between">
+                        <span class="text-xs text-slate-300 font-medium">Total Biaya Servis</span>
+                        <span id="srv-total-display" class="font-display font-extrabold text-base text-amber-300">Rp 0</span>
+                    </div>
+
+                    <button type="submit" id="btn-submit-service" class="w-full bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm py-3 rounded-xl shadow-lg shadow-brand-600/25 transition active:scale-[0.99]">
+                        Simpan Rekap Servis
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- 4. Modal Pusat Notifikasi & WhatsApp Reminder -->
+        <div id="modal-notifications" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center" onclick="closeModal('modal-notifications')">
+            <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-4 animate-slide-up" onclick="event.stopPropagation()">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                    <div class="flex items-center gap-2">
+                        <div class="w-8 h-8 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center">
+                            <i data-lucide="bell-ring" class="w-4 h-4"></i>
+                        </div>
+                        <h3 class="font-display font-bold text-base text-slate-900">Pusat Pengingat & Notifikasi</h3>
+                    </div>
+                    <button onclick="closeModal('modal-notifications')" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+
+                <div id="notif-modal-list" class="space-y-2.5 max-h-64 overflow-y-auto"></div>
+
+                <div class="pt-2 border-t border-slate-100 grid grid-cols-2 gap-2.5">
+                    <button onclick="triggerBrowserNotification()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-xs py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 transition">
+                        <i data-lucide="bell" class="w-4 h-4 text-brand-600"></i> Tes Notif HP/Browser
+                    </button>
+                    <button onclick="sendWhatsAppReminder()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 transition">
+                        <i data-lucide="send" class="w-4 h-4"></i> Kirim ke WhatsApp
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 5. Modal Lihat Bukti Foto Struk -->
+        <div id="modal-receipt-viewer" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeModal('modal-receipt-viewer')">
+            <div class="bg-white rounded-2xl max-w-sm w-full overflow-hidden shadow-2xl" onclick="event.stopPropagation()">
+                <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
+                    <h4 class="font-bold text-sm text-slate-800" id="viewer-title">Bukti Pembelian BBM</h4>
+                    <button onclick="closeModal('modal-receipt-viewer')" class="p-1 text-slate-400 hover:text-slate-700">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+                <div class="p-3 bg-slate-100 flex items-center justify-center">
+                    <img id="viewer-img" src="" alt="Struk BBM" class="max-h-[65vh] rounded-xl object-contain">
+                </div>
+            </div>
+        </div>
+
+        <!-- 6. Modal Google Apps Script Code (Code.gs) -->
+        <div id="modal-gas-code" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center" onclick="closeModal('modal-gas-code')">
+            <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl max-h-[90vh] overflow-y-auto p-5 space-y-3 animate-slide-up" onclick="event.stopPropagation()">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                    <h3 class="font-display font-bold text-base text-slate-900">Kode Google Apps Script</h3>
+                    <button onclick="closeModal('modal-gas-code')" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+
+                <ol class="text-xs text-slate-600 space-y-1 list-decimal list-inside bg-slate-50 p-3 rounded-xl border border-slate-200/70">
+                    <li>Buka <b>Google Sheets</b> baru di browser Anda.</li>
+                    <li>Klik menu <b>Ekstensi (Extensions) &gt; Apps Script</b>.</li>
+                    <li>Hapus kode lama, tempel (paste) kode di bawah ini.</li>
+                    <li>Klik <b>Terapkan (Deploy) &gt; Deployment Baru &gt; Web App</b>.</li>
+                    <li>Set akses ke <b>"Siapa saja" (Anyone)</b>, lalu salin URL Web App ke aplikasi ini.</li>
+                </ol>
+
+                <div class="relative">
+                    <pre id="gas-code-snippet" class="bg-slate-900 text-emerald-300 text-[10px] p-3 rounded-xl overflow-x-auto font-mono leading-relaxed max-h-56"></pre>
+                    <button onclick="copyGasCode()" class="absolute top-2 right-2 bg-white/15 hover:bg-white/25 text-white text-[11px] font-semibold px-2.5 py-1 rounded-lg backdrop-blur-xs flex items-center gap-1">
+                        <i data-lucide="copy" class="w-3 h-3"></i> Salin Kode
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 7. Modal Konfirmasi Hapus / Reset (Pengganti confirm() bawaan) -->
+        <div id="modal-confirm" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4" onclick="closeModal('modal-confirm')">
+            <div class="bg-white w-full max-w-xs rounded-2xl p-5 space-y-4 shadow-2xl" onclick="event.stopPropagation()">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+                        <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h4 id="confirm-title" class="font-display font-bold text-sm text-slate-900">Hapus Catatan?</h4>
+                        <p id="confirm-desc" class="text-xs text-slate-500 mt-0.5">Tindakan ini tidak dapat dibatalkan.</p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button onclick="closeModal('modal-confirm')" class="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition">
+                        Batal
+                    </button>
+                    <button id="confirm-action-btn" class="py-2.5 px-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-xs transition">
+                        Ya, Lanjutkan
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 8. Modal Ganti Kendaraan (Garage Switcher) -->
+        <div id="modal-garage-switcher" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center" onclick="closeModal('modal-garage-switcher')">
+            <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-3.5 animate-slide-up" onclick="event.stopPropagation()">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                    <div class="flex items-center gap-2">
+                        <div class="w-8 h-8 rounded-xl bg-brand-100 text-brand-600 flex items-center justify-center">
+                            <i data-lucide="warehouse" class="w-4 h-4"></i>
+                        </div>
+                        <h3 class="font-display font-bold text-base text-slate-900">Pilih Kendaraan</h3>
+                    </div>
+                    <button onclick="closeModal('modal-garage-switcher')" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+
+                <div id="modal-garage-list" class="space-y-2 max-h-64 overflow-y-auto"></div>
+
+                <button onclick="closeModal('modal-garage-switcher'); openAddVehicleModal();" class="w-full bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs py-3 rounded-xl flex items-center justify-center gap-1.5 shadow-md shadow-brand-600/20 transition">
+                    <i data-lucide="plus-circle" class="w-4 h-4"></i> Tambah Kendaraan Baru
+                </button>
+            </div>
+        </div>
+
+        <!-- 9. Modal Tambah Kendaraan Baru -->
+        <div id="modal-add-vehicle" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center">
+            <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl max-h-[90vh] overflow-y-auto p-5 space-y-4 animate-slide-up">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                    <div class="flex items-center gap-2">
+                        <div class="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center">
+                            <i data-lucide="car-front" class="w-4 h-4"></i>
+                        </div>
+                        <h3 class="font-display font-bold text-base text-slate-900">Tambah Unit Kendaraan</h3>
+                    </div>
+                    <button onclick="closeModal('modal-add-vehicle')" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+
+                <form id="form-add-vehicle" onsubmit="handleAddVehicleSubmit(event)" class="space-y-3">
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Jenis Kendaraan</label>
+                            <select id="new-veh-type" onchange="applyVehiclePreset()" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-brand-500">
+                                <option value="motor">Sepeda Motor</option>
+                                <option value="mobil">Mobil</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Odometer Awal (km)</label>
+                            <input type="number" id="new-veh-odo" required min="0" value="0" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-brand-500">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Kendaraan</label>
+                            <input type="text" id="new-veh-name" required class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-brand-500" placeholder="Toyota Avanza">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Plat Nomor</label>
+                            <input type="text" id="new-veh-plate" required class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-brand-500" placeholder="AB 5678 CD">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2.5">
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-700 mb-1">Interval Oli (km)</label>
+                            <input type="number" id="new-veh-oil" required min="500" step="500" value="2000" class="w-full px-2.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-700 mb-1">Interval Servis</label>
+                            <input type="number" id="new-veh-srv" required min="1000" step="500" value="4000" class="w-full px-2.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-700 mb-1">Target km/L</label>
+                            <input type="number" id="new-veh-kml" required min="1" step="0.5" value="42" class="w-full px-2.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-700 mb-1">Jatuh Tempo Pajak STNK</label>
+                            <input type="date" id="new-veh-stnk" class="w-full px-2.5 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-700 mb-1">Masa Berlaku SIM</label>
+                            <input type="date" id="new-veh-sim" class="w-full px-2.5 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm py-3 rounded-xl shadow-lg shadow-brand-600/25 transition">
+                        Simpan & Gunakan Kendaraan
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Toast Notification -->
+        <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-xl opacity-0 pointer-events-none transition-all duration-300 flex items-center gap-2 whitespace-nowrap">
+            <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+            <span id="toast-message">Berhasil disimpan!</span>
+        </div>
+
+    </div>
+
+    <script>
+        // ==================== STATE & DEFAULT DEMO DATA ====================
+        const STORAGE_KEY = 'otolog_v2_garage';
+        const LEGACY_STORAGE_KEY = 'otolog_v1_data';
+
+        // Estimasi harga BBM per liter untuk membantu pengisian otomatis
+        const FUEL_PRICE_ESTIMATES = {
+            'Pertalite': 10000,
+            'Pertamax': 12500,
+            'Pertamax Turbo': 13800,
+            'Shell Super': 12900,
+            'Shell V-Power': 13700,
+            'BP 92': 12600,
+            'Solar / Dex': 13900
+        };
+
+        const DEFAULT_STORE = {
+            activeVehicleId: 'veh_1',
+            globalSettings: {
+                gasUrl: '',
+                whatsapp: ''
+            },
+            vehicles: [
+                {
+                    id: 'veh_1',
+                    settings: {
+                        type: 'motor',
+                        name: 'Honda BeAT',
+                        plate: 'AB 1234 XY',
+                        oilInterval: 2000,
+                        serviceInterval: 4000,
+                        targetKml: 52.0,
+                        lastOilOdo: 13000,
+                        lastServiceOdo: 12000,
+                        stnkAnnualDate: '2027-01-05',
+                        stnk5YearDate: '2029-01-05',
+                        simType: 'SIM C',
+                        simExpiryDate: '2028-06-18'
+                    },
+                    fuelLogs: [
+                        {
+                            id: 'f1',
+                            date: '2026-11-12',
+                            odometer: 14120,
+                            type: 'Pertamax',
+                            liters: 4.50,
+                            cost: 56250,
+                            fullTank: true,
+                            receiptImg: ''
+                        },
+                        {
+                            id: 'f2',
+                            date: '2026-11-24',
+                            odometer: 14320,
+                            type: 'Pertamax',
+                            liters: 4.45,
+                            cost: 55600,
+                            fullTank: true,
+                            receiptImg: ''
+                        },
+                        {
+                            id: 'f3',
+                            date: '2026-12-02',
+                            odometer: 14515,
+                            type: 'Pertamax',
+                            liters: 4.30,
+                            cost: 53750,
+                            fullTank: true,
+                            receiptImg: ''
+                        },
+                        {
+                            id: 'f4',
+                            date: '2026-12-09',
+                            odometer: 14850,
+                            type: 'Pertamax',
+                            liters: 7.40,
+                            cost: 92500,
+                            fullTank: true,
+                            receiptImg: ''
+                        }
+                    ],
+                    serviceLogs: [
+                        {
+                            id: 's1',
+                            date: '2026-10-15',
+                            odometer: 12000,
+                            workshop: 'AHASS Motor Yogyakarta',
+                            category: 'Ganti Oli & Servis Rutin',
+                            resetOil: true,
+                            resetRoutine: true,
+                            parts: [
+                                { name: 'Oli MPX2 0.8L', price: 58000 },
+                                { name: 'Oli Gardan', price: 18000 },
+                                { name: 'Jasa Servis CVT & Injeksi', price: 75000 }
+                            ],
+                            totalCost: 151000
+                        },
+                        {
+                            id: 's2',
+                            date: '2026-11-05',
+                            odometer: 13000,
+                            workshop: 'Bengkel Mandiri Jaya',
+                            category: 'Ganti Oli & Sparepart',
+                            resetOil: true,
+                            resetRoutine: false,
+                            parts: [
+                                { name: 'Oli Shell Advance AX7', price: 65000 },
+                                { name: 'Kampas Rem Depan', price: 85000 },
+                                { name: 'Filter Udara', price: 52000 }
+                            ],
+                            totalCost: 202000
+                        }
+                    ]
+                },
+                {
+                    id: 'veh_2',
+                    settings: {
+                        type: 'mobil',
+                        name: 'Toyota Avanza Veloz',
+                        plate: 'AB 8899 KZ',
+                        oilInterval: 5000,
+                        serviceInterval: 10000,
+                        targetKml: 13.5,
+                        lastOilOdo: 42000,
+                        lastServiceOdo: 40000,
+                        stnkAnnualDate: '2027-04-20',
+                        stnk5YearDate: '2028-04-20',
+                        simType: 'SIM A',
+                        simExpiryDate: '2027-09-12'
+                    },
+                    fuelLogs: [
+                        {
+                            id: 'fm1',
+                            date: '2026-11-18',
+                            odometer: 44100,
+                            type: 'Pertamax',
+                            liters: 28.5,
+                            cost: 356250,
+                            fullTank: true,
+                            receiptImg: ''
+                        },
+                        {
+                            id: 'fm2',
+                            date: '2026-12-06',
+                            odometer: 44510,
+                            type: 'Pertamax',
+                            liters: 29.8,
+                            cost: 372500,
+                            fullTank: true,
+                            receiptImg: ''
+                        }
+                    ],
+                    serviceLogs: [
+                        {
+                            id: 'sm1',
+                            date: '2026-09-20',
+                            odometer: 42000,
+                            workshop: 'Nasmoco Mlati Yogyakarta',
+                            category: 'Ganti Oli & Servis Rutin',
+                            resetOil: true,
+                            resetRoutine: true,
+                            parts: [
+                                { name: 'Oli TMO Synthetic 4L', price: 380000 },
+                                { name: 'Filter Oli Toyota', price: 45000 },
+                                { name: 'Jasa Servis Berkala 40K', price: 325000 }
+                            ],
+                            totalCost: 750000
+                        }
+                    ]
+                }
+            ]
+        };
+
+        const GAS_SCRIPT_TEMPLATE = `function doPost(e) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var payload = JSON.parse(e.postData.contents);
+  
+  // Sheet Backup JSON Lengkap (Multi-Kendaraan)
+  var cfgSheet = ss.getSheetByName('Backup_Garasi') || ss.insertSheet('Backup_Garasi');
+  cfgSheet.clear();
+  cfgSheet.appendRow(['JSON_Backup_V2']);
+  cfgSheet.appendRow([JSON.stringify(payload)]);
+
+  // Sheet Rekap BBM Semua Kendaraan
+  var fuelSheet = ss.getSheetByName('Rekap_BBM') || ss.insertSheet('Rekap_BBM');
+  fuelSheet.clear();
+  fuelSheet.appendRow(['Kendaraan', 'Plat Nomor', 'Tanggal', 'Odometer (km)', 'Jenis BBM', 'Liter', 'Total Harga (Rp)', 'Full Tank']);
+
+  // Sheet Rekap Servis Semua Kendaraan
+  var srvSheet = ss.getSheetByName('Rekap_Servis') || ss.insertSheet('Rekap_Servis');
+  srvSheet.clear();
+  srvSheet.appendRow(['Kendaraan', 'Plat Nomor', 'Tanggal', 'Odometer (km)', 'Bengkel', 'Kategori', 'Rincian Sparepart & Jasa', 'Total Biaya (Rp)']);
+
+  // Sheet Status Pajak STNK & SIM
+  var taxSheet = ss.getSheetByName('Pajak_STNK_SIM') || ss.insertSheet('Pajak_STNK_SIM');
+  taxSheet.clear();
+  taxSheet.appendRow(['Kendaraan', 'Plat Nomor', 'Pajak Tahunan STNK', 'Ganti Kaleng 5 Thn', 'Jenis SIM', 'Masa Berlaku SIM']);
+
+  (payload.vehicles || []).forEach(function(v) {
+    var s = v.settings;
+    taxSheet.appendRow([s.name, s.plate, s.stnkAnnualDate || '-', s.stnk5YearDate || '-', s.simType || '-', s.simExpiryDate || '-']);
+
+    (v.fuelLogs || []).forEach(function(item) {
+      fuelSheet.appendRow([s.name, s.plate, item.date, item.odometer, item.type, item.liters, item.cost, item.fullTank ? 'Ya' : 'Tidak']);
+    });
+
+    (v.serviceLogs || []).forEach(function(item) {
+      var partsText = item.parts.map(function(p) { return p.name + ' (Rp ' + p.price + ')'; }).join(', ');
+      srvSheet.appendRow([s.name, s.plate, item.date, item.odometer, item.workshop, item.category, partsText, item.totalCost]);
+    });
+  });
+
+  return ContentService.createTextOutput(JSON.stringify({ status: 'success', message: 'Seluruh data garasi tersinkronisasi!' }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doGet(e) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var cfgSheet = ss.getSheetByName('Backup_Garasi');
+  if (!cfgSheet) {
+    return ContentService.createTextOutput(JSON.stringify({ status: 'empty' }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+  var jsonStr = cfgSheet.getRange(2, 1).getValue();
+  return ContentService.createTextOutput(jsonStr)
+    .setMimeType(ContentService.MimeType.JSON);
+}`;
+
+        let store = loadStore();
+        let efficiencyChartInstance = null;
+        let expensePieChartInstance = null;
+        let currentReceiptBase64 = '';
+        let fuelCostManuallyEdited = false;
+
+        // Helper untuk mendapatkan kendaraan aktif saat ini
+        function getActiveVehicle() {
+            let veh = store.vehicles.find(v => v.id === store.activeVehicleId);
+            if (!veh && store.vehicles.length > 0) {
+                veh = store.vehicles[0];
+                store.activeVehicleId = veh.id;
+            }
+            return veh;
+        }
+
+        // ==================== INITIALIZATION ====================
+        window.onload = function () {
+            document.getElementById('gas-code-snippet').textContent = GAS_SCRIPT_TEMPLATE;
+            renderAll();
+            lucide.createIcons();
+        };
+
+        function loadStore() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    return JSON.parse(raw);
+                }
+                // Migrasi otomatis jika pengguna memiliki data dari versi v1
+                const legacyRaw = localStorage.getItem(LEGACY_STORAGE_KEY);
+                if (legacyRaw) {
+                    const legacy = JSON.parse(legacyRaw);
+                    const migrated = {
+                        activeVehicleId: 'veh_1',
+                        globalSettings: {
+                            gasUrl: legacy.settings?.gasUrl || '',
+                            whatsapp: legacy.settings?.whatsapp || ''
+                        },
+                        vehicles: [{
+                            id: 'veh_1',
+                            settings: {
+                                type: 'motor',
+                                name: legacy.settings?.name || 'Kendaraan Utama',
+                                plate: legacy.settings?.plate || 'AB 1234 XY',
+                                oilInterval: legacy.settings?.oilInterval || 2000,
+                                serviceInterval: legacy.settings?.serviceInterval || 4000,
+                                targetKml: legacy.settings?.targetKml || 42.0,
+                                lastOilOdo: legacy.settings?.lastOilOdo || 0,
+                                lastServiceOdo: legacy.settings?.lastServiceOdo || 0,
+                                stnkAnnualDate: '',
+                                stnk5YearDate: '',
+                                simType: 'SIM C',
+                                simExpiryDate: ''
+                            },
+                            fuelLogs: legacy.fuelLogs || [],
+                            serviceLogs: legacy.serviceLogs || []
+                        }]
+                    };
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated));
+                    return migrated;
+                }
+
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_STORE));
+                return JSON.parse(JSON.stringify(DEFAULT_STORE));
+            } catch (e) {
+                return JSON.parse(JSON.stringify(DEFAULT_STORE));
+            }
+        }
+
+        function saveData() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+            renderAll();
+            if (store.globalSettings.gasUrl) {
+                syncWithGoogleSheets(true);
+            }
+        }
+
+        // ==================== DATE DIFF HELPER ====================
+        function getDaysUntil(dateStr) {
+            if (!dateStr) return null;
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const target = new Date(dateStr + 'T00:00:00');
+            if (isNaN(target.getTime())) return null;
+            return Math.round((target - today) / (1000 * 60 * 60 * 24));
+        }
+
+        // ==================== CORE ANALYTICS ENGINE ====================
+        function calculateAnalytics() {
+            const veh = getActiveVehicle();
+            const s = veh.settings;
+            const sortedFuel = [...veh.fuelLogs].sort((a, b) => a.odometer - b.odometer);
+            const sortedService = [...veh.serviceLogs].sort((a, b) => a.odometer - b.odometer);
+
+            // Latest Odometer
+            const maxFuelOdo = sortedFuel.length ? sortedFuel[sortedFuel.length - 1].odometer : 0;
+            const maxSrvOdo = sortedService.length ? sortedService[sortedService.length - 1].odometer : 0;
+            const currentOdo = Math.max(maxFuelOdo, maxSrvOdo, s.lastOilOdo || 0, s.lastServiceOdo || 0);
+
+            // Fuel Efficiency Calculations (km/L between consecutive fuel logs)
+            let totalDistanceTracked = 0;
+            let totalLitersTracked = 0;
+            const fuelWithStats = sortedFuel.map((log, idx) => {
+                let distanceDiff = 0;
+                let kml = null;
+                let status = 'Awal';
+
+                if (idx > 0) {
+                    distanceDiff = log.odometer - sortedFuel[idx - 1].odometer;
+                    if (distanceDiff > 0 && log.liters > 0) {
+                        kml = distanceDiff / log.liters;
+                        totalDistanceTracked += distanceDiff;
+                        totalLitersTracked += log.liters;
+
+                        const target = parseFloat(s.targetKml) || 40;
+                        if (kml >= target * 1.03) status = 'Irit';
+                        else if (kml >= target * 0.90) status = 'Normal';
+                        else status = 'Boros';
+                    }
+                }
+                return { ...log, distanceDiff, kml, status };
+            });
+
+            const avgKml = totalLitersTracked > 0 ? (totalDistanceTracked / totalLitersTracked) : parseFloat(s.targetKml);
+
+            // Totals
+            const totalFuelCost = sortedFuel.reduce((sum, item) => sum + Number(item.cost || 0), 0);
+            const totalFuelLiters = sortedFuel.reduce((sum, item) => sum + Number(item.liters || 0), 0);
+            const totalServiceCost = sortedService.reduce((sum, item) => sum + Number(item.totalCost || 0), 0);
+            const totalAllCost = totalFuelCost + totalServiceCost;
+
+            const minOdo = Math.min(
+                sortedFuel.length ? sortedFuel[0].odometer : currentOdo,
+                sortedService.length ? sortedService[0].odometer : currentOdo
+            );
+            const totalSpanKm = Math.max(currentOdo - minOdo, totalDistanceTracked, 1);
+            const costPerKm = Math.round(totalAllCost / totalSpanKm);
+
+            // Maintenance Alerts
+            const oilUsedKm = Math.max(0, currentOdo - (s.lastOilOdo || 0));
+            const oilRemaining = s.oilInterval - oilUsedKm;
+            const oilPct = Math.min(100, Math.round((oilUsedKm / s.oilInterval) * 100));
+
+            const srvUsedKm = Math.max(0, currentOdo - (s.lastServiceOdo || 0));
+            const srvRemaining = s.serviceInterval - srvUsedKm;
+            const srvPct = Math.min(100, Math.round((srvUsedKm / s.serviceInterval) * 100));
+
+            // Tax & SIM Days
+            const stnkDays = getDaysUntil(s.stnkAnnualDate);
+            const stnk5Days = getDaysUntil(s.stnk5YearDate);
+            const simDays = getDaysUntil(s.simExpiryDate);
+
+            const alerts = [];
+            if (oilRemaining <= 0) {
+                alerts.push({
+                    level: 'danger',
+                    title: 'Waktunya Ganti Oli Sekarang!',
+                    desc: `Sudah melewati batas ganti oli sejauh ${Math.abs(oilRemaining).toLocaleString('id-ID')} km.`
+                });
+            } else if (oilRemaining <= 350) {
+                alerts.push({
+                    level: 'warning',
+                    title: 'Jadwal Ganti Oli Mendekati',
+                    desc: `Tersisa ${oilRemaining.toLocaleString('id-ID')} km lagi menuju target ganti oli (${((s.lastOilOdo || 0) + s.oilInterval).toLocaleString('id-ID')} km).`
+                });
+            }
+
+            if (srvRemaining <= 0) {
+                alerts.push({
+                    level: 'danger',
+                    title: 'Waktunya Servis Rutin!',
+                    desc: `Jarak tempuh sudah melewati jadwal servis berkala (${Math.abs(srvRemaining).toLocaleString('id-ID')} km).`
+                });
+            } else if (srvRemaining <= 500) {
+                alerts.push({
+                    level: 'warning',
+                    title: 'Jadwal Servis Rutin Mendekati',
+                    desc: `Tersisa ${srvRemaining.toLocaleString('id-ID')} km lagi menuju jadwal servis rutin.`
+                });
+            }
+
+            // Alert Pajak STNK Tahunan
+            if (stnkDays !== null) {
+                if (stnkDays < 0) {
+                    alerts.push({
+                        level: 'danger',
+                        title: 'Pajak Tahunan STNK Terlambat!',
+                        desc: `Pajak STNK ${s.plate} sudah lewat ${Math.abs(stnkDays)} hari (${formatDate(s.stnkAnnualDate)}).`
+                    });
+                } else if (stnkDays <= 30) {
+                    alerts.push({
+                        level: 'warning',
+                        title: `Pajak STNK Jatuh Tempo ${stnkDays} Hari Lagi`,
+                        desc: `Segera bayar pajak tahunan sebelum ${formatDate(s.stnkAnnualDate)}.`
+                    });
+                }
+            }
+
+            // Alert Ganti Kaleng 5 Tahunan
+            if (stnk5Days !== null && stnk5Days <= 45) {
+                alerts.push({
+                    level: stnk5Days < 0 ? 'danger' : 'warning',
+                    title: stnk5Days < 0 ? 'STNK 5 Tahunan Kedaluwarsa!' : `Ganti Plat/Kaleng ${stnk5Days} Hari Lagi`,
+                    desc: `Jadwal perpanjangan STNK 5 tahunan pada ${formatDate(s.stnk5YearDate)}.`
+                });
+            }
+
+            // Alert Masa Berlaku SIM
+            if (simDays !== null) {
+                if (simDays < 0) {
+                    alerts.push({
+                        level: 'danger',
+                        title: `${s.simType || 'SIM'} Sudah Kedaluwarsa!`,
+                        desc: `Masa berlaku habis sejak ${formatDate(s.simExpiryDate)}. Wajib buat SIM baru jika terlewat.`
+                    });
+                } else if (simDays <= 30) {
+                    alerts.push({
+                        level: 'warning',
+                        title: `Perpanjang ${s.simType || 'SIM'} (${simDays} Hari Lagi)`,
+                        desc: `Masa berlaku SIM habis pada ${formatDate(s.simExpiryDate)}. Jangan sampai terlambat!`
+                    });
+                }
+            }
+
+            return {
+                currentOdo,
+                fuelWithStats: fuelWithStats.reverse(),
+                fuelChartSeries: fuelWithStats.filter(f => f.kml !== null).slice(-6),
+                serviceLogsDesc: [...sortedService].reverse(),
+                avgKml,
+                totalFuelCost,
+                totalFuelLiters,
+                totalServiceCost,
+                totalAllCost,
+                totalSpanKm,
+                costPerKm,
+                oilUsedKm,
+                oilRemaining,
+                oilPct,
+                srvUsedKm,
+                srvRemaining,
+                srvPct,
+                stnkDays,
+                stnk5Days,
+                simDays,
+                alerts
+            };
+        }
+
+        // ==================== UI RENDERING ====================
+        function renderAll() {
+            const veh = getActiveVehicle();
+            const stats = calculateAnalytics();
+            const s = veh.settings;
+            const g = store.globalSettings;
+
+            // Header
+            document.getElementById('header-vehicle-name').textContent = s.name;
+            document.getElementById('header-vehicle-plate').textContent = `${s.plate} • Odo: ${stats.currentOdo.toLocaleString('id-ID')} km`;
+            const motorLogo = document.getElementById('header-motor-logo');
+            const carLogo = document.getElementById('header-car-logo');
+            const beatArtwork = document.getElementById('header-beat-artwork');
+            if (s.type === 'mobil') {
+                motorLogo.classList.add('hidden');
+                carLogo.classList.remove('hidden');
+                if (beatArtwork) beatArtwork.classList.add('opacity-20');
+            } else {
+                motorLogo.classList.remove('hidden');
+                carLogo.classList.add('hidden');
+                if (beatArtwork) beatArtwork.classList.remove('opacity-20');
+            }
+
+            const syncDot = document.getElementById('sync-status-dot');
+            const sheetBadge = document.getElementById('sheet-connection-badge');
+            if (g.gasUrl) {
+                syncDot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+                sheetBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700';
+                sheetBadge.textContent = 'Terhubung ke Sheets';
+            } else {
+                syncDot.className = 'w-2 h-2 rounded-full bg-amber-400';
+                sheetBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-700';
+                sheetBadge.textContent = 'Mode Offline';
+            }
+
+            // Hero Card
+            document.getElementById('dash-odometer').textContent = stats.currentOdo.toLocaleString('id-ID');
+            document.getElementById('dash-avg-kml').textContent = stats.avgKml.toFixed(1).replace('.', ',');
+            document.getElementById('dash-target-kml').textContent = `Target: ${Number(s.targetKml).toFixed(1).replace('.', ',')} km/L`;
+            document.getElementById('dash-cost-per-km').textContent = formatRupiah(stats.costPerKm);
+
+            // Efficiency Badge
+            const effBadge = document.getElementById('dash-efficiency-badge');
+            const fuelSummaryText = document.getElementById('fuel-analysis-summary');
+            if (stats.avgKml >= s.targetKml * 1.02) {
+                effBadge.className = 'px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 flex items-center gap-1';
+                effBadge.innerHTML = `<i data-lucide="leaf" class="w-3.5 h-3.5"></i><span>Irit BBM</span>`;
+                fuelSummaryText.innerHTML = `Konsumsi rata-rata <b>${stats.avgKml.toFixed(1)} km/L</b> lebih hemat dari target standar (${s.targetKml} km/L).`;
+            } else if (stats.avgKml >= s.targetKml * 0.90) {
+                effBadge.className = 'px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-500/20 text-blue-200 border border-blue-400/30 flex items-center gap-1';
+                effBadge.innerHTML = `<i data-lucide="check-circle" class="w-3.5 h-3.5"></i><span>Normal</span>`;
+                fuelSummaryText.innerHTML = `Konsumsi rata-rata <b>${stats.avgKml.toFixed(1)} km/L</b> berada dalam batas normal standar kendaraan.`;
+            } else {
+                effBadge.className = 'px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-500/25 text-rose-200 border border-rose-500/40 flex items-center gap-1';
+                effBadge.innerHTML = `<i data-lucide="alert-triangle" class="w-3.5 h-3.5"></i><span>Terdeteksi Boros</span>`;
+                fuelSummaryText.innerHTML = `Konsumsi <b>${stats.avgKml.toFixed(1)} km/L</b> lebih boros dari target (${s.targetKml} km/L). Cek tekanan ban & filter udara.`;
+            }
+
+            // Summary Cards
+            document.getElementById('dash-total-fuel').textContent = formatRupiah(stats.totalFuelCost);
+            document.getElementById('dash-fuel-liters').textContent = `${stats.totalFuelLiters.toFixed(1)} L`;
+            document.getElementById('dash-total-service').textContent = formatRupiah(stats.totalServiceCost);
+            document.getElementById('dash-service-count').textContent = `${veh.serviceLogs.length}x Servis`;
+            document.getElementById('dash-total-all').textContent = formatRupiah(stats.totalAllCost);
+            document.getElementById('dash-total-distance').textContent = `${stats.totalSpanKm.toLocaleString('id-ID')} km tercatat`;
+
+            // Maintenance Progress Bars
+            const oilStatusText = document.getElementById('oil-status-text');
+            const oilBar = document.getElementById('oil-progress-bar');
+            oilStatusText.textContent = stats.oilRemaining <= 0 ? `Lewat ${Math.abs(stats.oilRemaining)} km!` : `Sisa ${stats.oilRemaining.toLocaleString('id-ID')} km`;
+            oilStatusText.className = `font-semibold ${stats.oilRemaining <= 350 ? 'text-rose-600' : 'text-slate-600'}`;
+            oilBar.style.width = `${stats.oilPct}%`;
+            oilBar.className = `h-full rounded-full transition-all duration-500 ${stats.oilRemaining <= 0 ? 'bg-rose-500' : stats.oilRemaining <= 350 ? 'bg-amber-500' : 'bg-emerald-500'}`;
+            document.getElementById('oil-last-info').textContent = `Terakhir: ${(s.lastOilOdo || 0).toLocaleString('id-ID')} km`;
+            document.getElementById('oil-next-info').textContent = `Target: ${((s.lastOilOdo || 0) + s.oilInterval).toLocaleString('id-ID')} km`;
+
+            const srvStatusText = document.getElementById('service-status-text');
+            const srvBar = document.getElementById('service-progress-bar');
+            srvStatusText.textContent = stats.srvRemaining <= 0 ? `Lewat ${Math.abs(stats.srvRemaining)} km!` : `Sisa ${stats.srvRemaining.toLocaleString('id-ID')} km`;
+            srvStatusText.className = `font-semibold ${stats.srvRemaining <= 500 ? 'text-rose-600' : 'text-slate-600'}`;
+            srvBar.style.width = `${stats.srvPct}%`;
+            srvBar.className = `h-full rounded-full transition-all duration-500 ${stats.srvRemaining <= 0 ? 'bg-rose-500' : stats.srvRemaining <= 500 ? 'bg-amber-500' : 'bg-brand-500'}`;
+            document.getElementById('service-last-info').textContent = `Terakhir: ${(s.lastServiceOdo || 0).toLocaleString('id-ID')} km`;
+            document.getElementById('service-next-info').textContent = `Target: ${((s.lastServiceOdo || 0) + s.serviceInterval).toLocaleString('id-ID')} km`;
+
+            // Render STNK & SIM Cards
+            renderDocumentCards(s, stats);
+
+            // Render Alerts & Notification Badge
+            renderAlerts(stats.alerts);
+
+            // Render Lists
+            renderRecentActivities(stats);
+            renderFuelList(stats.fuelWithStats);
+            renderServiceList(stats.serviceLogsDesc);
+            renderGarageLists();
+
+            // Populate Settings Form
+            document.getElementById('set-type').value = s.type || 'motor';
+            document.getElementById('set-name').value = s.name;
+            document.getElementById('set-plate').value = s.plate;
+            document.getElementById('set-oil-interval').value = s.oilInterval;
+            document.getElementById('set-service-interval').value = s.serviceInterval;
+            document.getElementById('set-target-kml').value = s.targetKml;
+            document.getElementById('set-stnk-annual').value = s.stnkAnnualDate || '';
+            document.getElementById('set-stnk-5year').value = s.stnk5YearDate || '';
+            document.getElementById('set-sim-type').value = s.simType || 'SIM C';
+            document.getElementById('set-sim-expiry').value = s.simExpiryDate || '';
+            document.getElementById('set-whatsapp').value = g.whatsapp || '';
+            document.getElementById('set-gas-url').value = g.gasUrl || '';
+
+            // Toggle Delete Vehicle Button (only if > 1 vehicle)
+            const delVehBtn = document.getElementById('btn-delete-vehicle');
+            if (store.vehicles.length > 1) {
+                delVehBtn.classList.remove('hidden');
+            } else {
+                delVehBtn.classList.add('hidden');
+            }
+
+            // Render Charts
+            renderCharts(stats);
+            lucide.createIcons();
+        }
+
+        function renderDocumentCards(s, stats) {
+            const stnkBadge = document.getElementById('stnk-days-badge');
+            const stnkDateEl = document.getElementById('stnk-due-date-text');
+            const stnk5El = document.getElementById('stnk-plate5-text');
+
+            if (stats.stnkDays !== null) {
+                stnkDateEl.textContent = formatDate(s.stnkAnnualDate);
+                if (stats.stnkDays < 0) {
+                    stnkBadge.className = 'text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-100 text-rose-700';
+                    stnkBadge.textContent = `Telat ${Math.abs(stats.stnkDays)}h`;
+                } else if (stats.stnkDays <= 30) {
+                    stnkBadge.className = 'text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-700';
+                    stnkBadge.textContent = `${stats.stnkDays} hari`;
+                } else {
+                    stnkBadge.className = 'text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700';
+                    stnkBadge.textContent = `${stats.stnkDays} hari`;
+                }
+            } else {
+                stnkDateEl.textContent = 'Belum diatur';
+                stnkBadge.className = 'text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-200 text-slate-600';
+                stnkBadge.textContent = 'Atur';
+            }
+            stnk5El.textContent = s.stnk5YearDate ? `Kaleng: ${formatDateShort(s.stnk5YearDate)}` : 'Kaleng 5 Thn: -';
+
+            const simBadge = document.getElementById('sim-days-badge');
+            const simDateEl = document.getElementById('sim-due-date-text');
+            const simTypeEl = document.getElementById('sim-type-text');
+
+            simTypeEl.textContent = s.simType || 'SIM C / A';
+            if (stats.simDays !== null) {
+                simDateEl.textContent = formatDate(s.simExpiryDate);
+                if (stats.simDays < 0) {
+                    simBadge.className = 'text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-100 text-rose-700';
+                    simBadge.textContent = 'Habis!';
+                } else if (stats.simDays <= 30) {
+                    simBadge.className = 'text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-700';
+                    simBadge.textContent = `${stats.simDays} hari`;
+                } else {
+                    simBadge.className = 'text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700';
+                    simBadge.textContent = `${stats.simDays} hari`;
+                }
+            } else {
+                simDateEl.textContent = 'Belum diatur';
+                simBadge.className = 'text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-200 text-slate-600';
+                simBadge.textContent = 'Atur';
+            }
+        }
+
+        function renderGarageLists() {
+            const settingsList = document.getElementById('settings-garage-list');
+            const modalList = document.getElementById('modal-garage-list');
+
+            const buildItemHtml = (v, isModal) => {
+                const isActive = v.id === store.activeVehicleId;
+                const iconName = v.settings.type === 'mobil' ? 'car' : 'bike';
+                return `
+                <button type="button" onclick="selectVehicle('${v.id}', ${isModal})" class="w-full p-3 rounded-xl border ${isActive ? 'bg-brand-50/70 border-brand-500 ring-1 ring-brand-500' : 'bg-slate-50 border-slate-200/80 hover:bg-slate-100'} flex items-center justify-between text-left transition">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-xl ${isActive ? 'bg-brand-600 text-white' : 'bg-white text-slate-600 border border-slate-200'} flex items-center justify-center shrink-0">
+                            <i data-lucide="${iconName}" class="w-4 h-4"></i>
+                        </div>
+                        <div>
+                            <p class="font-bold text-xs text-slate-900">${v.settings.name}</p>
+                            <p class="text-[11px] text-slate-500">${v.settings.plate} • ${v.fuelLogs.length} BBM, ${v.serviceLogs.length} Servis</p>
+                        </div>
+                    </div>
+                    ${isActive ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-brand-600 text-white">Aktif</span>` : `<span class="text-[11px] font-semibold text-slate-400">Pilih</span>`}
+                </button>`;
+            };
+
+            settingsList.innerHTML = store.vehicles.map(v => buildItemHtml(v, false)).join('');
+            modalList.innerHTML = store.vehicles.map(v => buildItemHtml(v, true)).join('');
+        }
+
+        function renderAlerts(alerts) {
+            const container = document.getElementById('dashboard-alerts');
+            const notifModalList = document.getElementById('notif-modal-list');
+            const badge = document.getElementById('notif-badge');
+
+            if (alerts.length === 0) {
+                badge.classList.add('hidden');
+                container.innerHTML = '';
+                notifModalList.innerHTML = `
+                    <div class="text-center py-6 bg-slate-50 rounded-2xl border border-slate-100">
+                        <i data-lucide="check-circle-2" class="w-8 h-8 text-emerald-500 mx-auto mb-1.5"></i>
+                        <p class="text-xs font-semibold text-slate-700">Semua Perawatan Terkendali</p>
+                        <p class="text-[11px] text-slate-400">Belum ada jadwal ganti oli atau servis yang jatuh tempo.</p>
+                    </div>`;
+                return;
+            }
+
+            badge.classList.remove('hidden');
+
+            const html = alerts.map(a => {
+                const isDanger = a.level === 'danger';
+                return `
+                <div class="p-3.5 rounded-2xl border ${isDanger ? 'bg-rose-50 border-rose-200 text-rose-900' : 'bg-amber-50 border-amber-200 text-amber-900'} flex items-start justify-between gap-3 shadow-xs">
+                    <div class="flex items-start gap-2.5">
+                        <div class="w-8 h-8 rounded-xl ${isDanger ? 'bg-rose-500 text-white' : 'bg-amber-500 text-white'} flex items-center justify-center shrink-0 mt-0.5">
+                            <i data-lucide="${isDanger ? 'alert-octagon' : 'bell-ring'}" class="w-4 h-4"></i>
+                        </div>
+                        <div>
+                            <p class="font-bold text-xs">${a.title}</p>
+                            <p class="text-[11px] opacity-90 mt-0.5 leading-snug">${a.desc}</p>
+                        </div>
+                    </div>
+                    <button onclick="openNotificationModal()" class="text-[11px] font-bold underline shrink-0 mt-1">Tindak</button>
+                </div>`;
+            }).join('');
+
+            container.innerHTML = html;
+            notifModalList.innerHTML = html;
+        }
+
+        function renderRecentActivities(stats) {
+            const combined = [
+                ...stats.fuelWithStats.map(f => ({
+                    type: 'fuel',
+                    date: f.date,
+                    odometer: f.odometer,
+                    title: `Isi ${f.type} (${f.liters} L)`,
+                    subtitle: f.kml ? `${f.kml.toFixed(1)} km/L • ${f.status}` : `Odo ${f.odometer.toLocaleString('id-ID')} km`,
+                    cost: f.cost
+                })),
+                ...stats.serviceLogsDesc.map(s => ({
+                    type: 'service',
+                    date: s.date,
+                    odometer: s.odometer,
+                    title: s.category,
+                    subtitle: `${s.workshop} • ${s.parts.length} item`,
+                    cost: s.totalCost
+                }))
+            ].sort((a, b) => new Date(b.date) - new Date(a.date)).slice(0, 4);
+
+            const container = document.getElementById('recent-activities-list');
+            if (!combined.length) {
+                container.innerHTML = `<p class="text-center text-xs text-slate-400 py-4 bg-white rounded-2xl border border-slate-200/70">Belum ada aktivitas tercatat.</p>`;
+                return;
+            }
+
+            container.innerHTML = combined.map(item => `
+                <div class="bg-white p-3 rounded-2xl border border-slate-200/80 flex items-center justify-between shadow-2xs">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-xl ${item.type === 'fuel' ? 'bg-amber-50 text-amber-600' : 'bg-blue-50 text-brand-600'} flex items-center justify-center shrink-0">
+                            <i data-lucide="${item.type === 'fuel' ? 'fuel' : 'wrench'}" class="w-4 h-4"></i>
+                        </div>
+                        <div>
+                            <p class="font-semibold text-xs text-slate-900">${item.title}</p>
+                            <p class="text-[11px] text-slate-500">${formatDate(item.date)} • ${item.subtitle}</p>
+                        </div>
+                    </div>
+                    <span class="font-display font-bold text-xs text-slate-800">${formatRupiah(item.cost)}</span>
+                </div>
+            `).join('');
+        }
+
+        function renderFuelList(fuelLogs) {
+            const container = document.getElementById('fuel-list-container');
+            if (!fuelLogs.length) {
+                container.innerHTML = `<p class="text-center text-xs text-slate-400 py-8">Belum ada catatan pembelian BBM.</p>`;
+                return;
+            }
+
+            container.innerHTML = fuelLogs.map(f => {
+                let badgeClass = 'bg-slate-100 text-slate-600';
+                if (f.status === 'Irit') badgeClass = 'bg-emerald-100 text-emerald-700';
+                else if (f.status === 'Normal') badgeClass = 'bg-blue-100 text-blue-700';
+                else if (f.status === 'Boros') badgeClass = 'bg-rose-100 text-rose-700';
+
+                const pricePerLiter = f.liters > 0 ? Math.round(f.cost / f.liters) : 0;
+
+                return `
+                <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-xs space-y-2.5">
+                    <div class="flex items-start justify-between">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center font-bold text-xs">
+                                ${f.liters.toFixed(1)}L
+                            </div>
+                            <div>
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                    <span class="font-bold text-xs text-slate-900">${f.type}</span>
+                                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${badgeClass}">
+                                        ${f.kml ? `${f.kml.toFixed(1)} km/L (${f.status})` : 'Data Awal'}
+                                    </span>
+                                </div>
+                                <p class="text-[11px] text-slate-500 mt-0.5">${formatDate(f.date)} • Odo: ${f.odometer.toLocaleString('id-ID')} km</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-0.5">
+                            <button onclick="openEditFuelModal('${f.id}')" class="text-slate-400 hover:text-brand-600 p-1.5 transition" title="Edit Catatan">
+                                <i data-lucide="pencil" class="w-4 h-4"></i>
+                            </button>
+                            <button onclick="confirmDeleteFuel('${f.id}')" class="text-slate-300 hover:text-rose-500 p-1.5 transition" title="Hapus Catatan">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
+                        <div class="flex items-center gap-2.5 flex-wrap">
+                            <span class="font-display font-bold text-slate-900">${formatRupiah(f.cost)}</span>
+                            <span class="text-[10px] text-slate-400">(${formatRupiah(pricePerLiter)}/L)</span>
+                            ${f.distanceDiff > 0 ? `<span class="text-[11px] text-slate-500">• +${f.distanceDiff} km</span>` : ''}
+                        </div>
+                        ${f.receiptImg ? `
+                            <button onclick="viewReceipt('${f.id}')" class="text-[11px] font-semibold text-brand-600 bg-brand-50 px-2.5 py-1 rounded-lg flex items-center gap-1 shrink-0">
+                                <i data-lucide="image" class="w-3.5 h-3.5"></i> Struk
+                            </button>
+                        ` : `<span class="text-[10px] text-slate-400">Tanpa struk</span>`}
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function renderServiceList(serviceLogs) {
+            const container = document.getElementById('service-list-container');
+            if (!serviceLogs.length) {
+                container.innerHTML = `<p class="text-center text-xs text-slate-400 py-8">Belum ada catatan servis & sparepart.</p>`;
+                return;
+            }
+
+            container.innerHTML = serviceLogs.map(s => `
+                <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-xs space-y-2.5">
+                    <div class="flex items-start justify-between">
+                        <div>
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-brand-600 bg-brand-50 px-2 py-0.5 rounded-md">${s.category}</span>
+                            <h4 class="font-bold text-sm text-slate-900 mt-1">${s.workshop}</h4>
+                            <p class="text-[11px] text-slate-500">${formatDate(s.date)} • Odometer: ${s.odometer.toLocaleString('id-ID')} km</p>
+                        </div>
+                        <div class="flex items-center gap-0.5">
+                            <button onclick="openEditServiceModal('${s.id}')" class="text-slate-400 hover:text-brand-600 p-1.5 transition" title="Edit Catatan">
+                                <i data-lucide="pencil" class="w-4 h-4"></i>
+                            </button>
+                            <button onclick="confirmDeleteService('${s.id}')" class="text-slate-300 hover:text-rose-500 p-1.5 transition" title="Hapus Catatan">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Rincian Sparepart -->
+                    <div class="bg-slate-50 rounded-xl p-2.5 space-y-1.5 border border-slate-100">
+                        <p class="text-[10px] font-bold text-slate-400 uppercase">Rincian Sparepart & Jasa:</p>
+                        ${s.parts.map(p => `
+                            <div class="flex justify-between text-xs">
+                                <span class="text-slate-700">${p.name}</span>
+                                <span class="font-semibold text-slate-800">${formatRupiah(p.price)}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+
+                    <div class="pt-1 flex items-center justify-between">
+                        <span class="text-xs text-slate-500 font-medium">Total Biaya Servis</span>
+                        <span class="font-display font-extrabold text-sm text-slate-900">${formatRupiah(s.totalCost)}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // ==================== CHARTS ====================
+        function renderCharts(stats) {
+            const veh = getActiveVehicle();
+            // 1. Line Chart Konsumsi BBM
+            const ctxEff = document.getElementById('efficiencyChart').getContext('2d');
+            if (efficiencyChartInstance) efficiencyChartInstance.destroy();
+
+            const labels = stats.fuelChartSeries.map(f => formatDateShort(f.date));
+            const values = stats.fuelChartSeries.map(f => Number(f.kml.toFixed(1)));
+            const targetLine = stats.fuelChartSeries.map(() => Number(veh.settings.targetKml));
+
+            efficiencyChartInstance = new Chart(ctxEff, {
+                type: 'line',
+                data: {
+                    labels: labels.length ? labels : ['Belum ada data'],
+                    datasets: [
+                        {
+                            label: 'Konsumsi (km/L)',
+                            data: values.length ? values : [0],
+                            borderColor: '#2563eb',
+                            backgroundColor: 'rgba(37, 99, 235, 0.12)',
+                            borderWidth: 2.5,
+                            fill: true,
+                            tension: 0.35,
+                            pointRadius: 4,
+                            pointBackgroundColor: '#2563eb'
+                        },
+                        {
+                            label: 'Target Standar',
+                            data: targetLine.length ? targetLine : [veh.settings.targetKml],
+                            borderColor: '#10b981',
+                            borderDash: [5, 5],
+                            borderWidth: 1.5,
+                            pointRadius: 0,
+                            fill: false
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            grid: { color: '#f1f5f9' },
+                            ticks: { font: { size: 10, family: 'Inter' }, color: '#64748b' }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { font: { size: 10, family: 'Inter' }, color: '#64748b' }
+                        }
+                    }
+                }
+            });
+
+            // 2. Doughnut Chart Biaya BBM vs Servis
+            const ctxPie = document.getElementById('expensePieChart').getContext('2d');
+            if (expensePieChartInstance) expensePieChartInstance.destroy();
+
+            const hasExpense = (stats.totalFuelCost + stats.totalServiceCost) > 0;
+            expensePieChartInstance = new Chart(ctxPie, {
+                type: 'doughnut',
+                data: {
+                    labels: hasExpense ? ['Pembelian BBM', 'Servis & Sparepart'] : ['Belum Ada Pengeluaran'],
+                    datasets: [{
+                        data: hasExpense ? [stats.totalFuelCost, stats.totalServiceCost] : [1],
+                        backgroundColor: hasExpense ? ['#f59e0b', '#2563eb'] : ['#e2e8f0'],
+                        borderWidth: 0,
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '68%',
+                    plugins: {
+                        legend: {
+                            position: 'right',
+                            labels: {
+                                font: { size: 11, family: 'Inter', weight: '500' },
+                                color: '#334155',
+                                boxWidth: 12,
+                                padding: 14
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // ==================== FORM HANDLERS (ADD & EDIT) ====================
+        function openFuelModal() {
+            const stats = calculateAnalytics();
+            document.getElementById('form-fuel').reset();
+            document.getElementById('fuel-edit-id').value = '';
+            document.getElementById('modal-fuel-title').textContent = 'Catat Pembelian BBM';
+            document.getElementById('btn-submit-fuel').textContent = 'Simpan Catatan BBM';
+            document.getElementById('fuel-date').value = new Date().toISOString().split('T')[0];
+            document.getElementById('fuel-odo').value = stats.currentOdo + 100;
+            currentReceiptBase64 = '';
+            fuelCostManuallyEdited = false;
+            document.getElementById('fuel-price-per-liter').textContent = 'Estimasi: Rp 12.500/L';
+            document.getElementById('receipt-preview').classList.add('hidden');
+            document.getElementById('receipt-placeholder').classList.remove('hidden');
+            document.getElementById('modal-fuel').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function openEditFuelModal(fuelId) {
+            const veh = getActiveVehicle();
+            const item = veh.fuelLogs.find(f => f.id === fuelId);
+            if (!item) return;
+
+            document.getElementById('fuel-edit-id').value = item.id;
+            document.getElementById('modal-fuel-title').textContent = 'Edit Catatan BBM';
+            document.getElementById('btn-submit-fuel').textContent = 'Perbarui Catatan BBM';
+            document.getElementById('fuel-date').value = item.date;
+            document.getElementById('fuel-odo').value = item.odometer;
+            document.getElementById('fuel-type').value = item.type;
+            document.getElementById('fuel-liters').value = item.liters;
+            document.getElementById('fuel-cost').value = item.cost;
+            document.getElementById('fuel-fulltank').checked = item.fullTank;
+
+            fuelCostManuallyEdited = true;
+            updatePricePerLiterDisplay(true);
+
+            currentReceiptBase64 = item.receiptImg || '';
+            if (currentReceiptBase64) {
+                const previewEl = document.getElementById('receipt-preview');
+                previewEl.src = currentReceiptBase64;
+                previewEl.classList.remove('hidden');
+                document.getElementById('receipt-placeholder').classList.add('hidden');
+            } else {
+                document.getElementById('receipt-preview').classList.add('hidden');
+                document.getElementById('receipt-placeholder').classList.remove('hidden');
+            }
+
+            document.getElementById('modal-fuel').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function autoCalcFuelPrice(fromTypeChange = false) {
+            const type = document.getElementById('fuel-type').value;
+            const liters = parseFloat(document.getElementById('fuel-liters').value);
+            const estRate = FUEL_PRICE_ESTIMATES[type] || 12500;
+
+            if (fromTypeChange) {
+                fuelCostManuallyEdited = false;
+            }
+
+            if (!fuelCostManuallyEdited && liters > 0) {
+                const estTotal = Math.round((liters * estRate) / 100) * 100;
+                document.getElementById('fuel-cost').value = estTotal;
+            }
+            updatePricePerLiterDisplay(true);
+        }
+
+        function updatePricePerLiterDisplay(isAuto = false) {
+            if (!isAuto) fuelCostManuallyEdited = true;
+            const liters = parseFloat(document.getElementById('fuel-liters').value);
+            const cost = parseFloat(document.getElementById('fuel-cost').value);
+            const type = document.getElementById('fuel-type').value;
+            const label = document.getElementById('fuel-price-per-liter');
+
+            if (liters > 0 && cost > 0) {
+                const perLiter = Math.round(cost / liters);
+                label.textContent = `${formatRupiah(perLiter)}/L`;
+            } else {
+                const estRate = FUEL_PRICE_ESTIMATES[type] || 12500;
+                label.textContent = `Estimasi: ${formatRupiah(estRate)}/L`;
+            }
+        }
+
+        function handleReceiptImage(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                const img = new Image();
+                img.onload = function () {
+                    // Compress image via Canvas so localStorage & Google Sheets stay fast
+                    const canvas = document.createElement('canvas');
+                    const MAX_WIDTH = 600;
+                    const scale = Math.min(1, MAX_WIDTH / img.width);
+                    canvas.width = img.width * scale;
+                    canvas.height = img.height * scale;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+                    currentReceiptBase64 = canvas.toDataURL('image/jpeg', 0.65);
+                    const previewEl = document.getElementById('receipt-preview');
+                    previewEl.src = currentReceiptBase64;
+                    previewEl.classList.remove('hidden');
+                    document.getElementById('receipt-placeholder').classList.add('hidden');
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function handleFuelSubmit(e) {
+            e.preventDefault();
+            const veh = getActiveVehicle();
+            const editId = document.getElementById('fuel-edit-id').value;
+
+            const fuelData = {
+                id: editId || ('f_' + Date.now()),
+                date: document.getElementById('fuel-date').value,
+                odometer: Number(document.getElementById('fuel-odo').value),
+                type: document.getElementById('fuel-type').value,
+                liters: Number(document.getElementById('fuel-liters').value),
+                cost: Number(document.getElementById('fuel-cost').value),
+                fullTank: document.getElementById('fuel-fulltank').checked,
+                receiptImg: currentReceiptBase64
+            };
+
+            if (editId) {
+                const idx = veh.fuelLogs.findIndex(f => f.id === editId);
+                if (idx !== -1) veh.fuelLogs[idx] = fuelData;
+                showToast('Catatan BBM berhasil diperbarui!');
+            } else {
+                veh.fuelLogs.push(fuelData);
+                showToast('Catatan BBM berhasil disimpan!');
+            }
+
+            saveData();
+            closeModal('modal-fuel');
+        }
+
+        function viewReceipt(fuelId) {
+            const veh = getActiveVehicle();
+            const item = veh.fuelLogs.find(f => f.id === fuelId);
+            if (!item || !item.receiptImg) return;
+            document.getElementById('viewer-title').textContent = `Struk ${item.type} • ${formatDate(item.date)}`;
+            document.getElementById('viewer-img').src = item.receiptImg;
+            document.getElementById('modal-receipt-viewer').classList.remove('hidden');
+        }
+
+        function confirmDeleteFuel(id) {
+            openConfirmDialog('Hapus Catatan BBM?', 'Data pengisian BBM ini akan dihapus permanen.', () => {
+                const veh = getActiveVehicle();
+                veh.fuelLogs = veh.fuelLogs.filter(f => f.id !== id);
+                saveData();
+                showToast('Catatan BBM dihapus');
+            });
+        }
+
+        // Service & Sparepart Form
+        function openServiceModal() {
+            const stats = calculateAnalytics();
+            document.getElementById('form-service').reset();
+            document.getElementById('srv-edit-id').value = '';
+            document.getElementById('modal-service-title').textContent = 'Catat Servis & Sparepart';
+            document.getElementById('btn-submit-service').textContent = 'Simpan Rekap Servis';
+            document.getElementById('srv-date').value = new Date().toISOString().split('T')[0];
+            document.getElementById('srv-odo').value = stats.currentOdo;
+            
+            const partsContainer = document.getElementById('parts-container');
+            partsContainer.innerHTML = '';
+            addPartRow('Oli Mesin', 60000);
+            addPartRow('Jasa Servis', 50000);
+            updateServiceTotal();
+
+            document.getElementById('modal-service').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function openEditServiceModal(srvId) {
+            const veh = getActiveVehicle();
+            const item = veh.serviceLogs.find(s => s.id === srvId);
+            if (!item) return;
+
+            document.getElementById('srv-edit-id').value = item.id;
+            document.getElementById('modal-service-title').textContent = 'Edit Catatan Servis';
+            document.getElementById('btn-submit-service').textContent = 'Perbarui Rekap Servis';
+            document.getElementById('srv-date').value = item.date;
+            document.getElementById('srv-odo').value = item.odometer;
+            document.getElementById('srv-workshop').value = item.workshop;
+            document.getElementById('srv-category').value = item.category;
+            document.getElementById('srv-reset-oil').checked = !!item.resetOil;
+            document.getElementById('srv-reset-routine').checked = !!item.resetRoutine;
+
+            const partsContainer = document.getElementById('parts-container');
+            partsContainer.innerHTML = '';
+            (item.parts || []).forEach(p => addPartRow(p.name, p.price));
+            updateServiceTotal();
+
+            document.getElementById('modal-service').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function addPartRow(defaultName = '', defaultPrice = '') {
+            const container = document.getElementById('parts-container');
+            const row = document.createElement('div');
+            row.className = 'flex items-center gap-2 part-row';
+            row.innerHTML = `
+                <input type="text" placeholder="Nama part / jasa" value="${defaultName}" required class="part-name flex-1 px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-brand-500">
+                <input type="number" placeholder="Harga (Rp)" value="${defaultPrice}" required min="0" step="500" oninput="updateServiceTotal()" class="part-price w-28 px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-brand-500">
+                <button type="button" onclick="this.parentElement.remove(); updateServiceTotal();" class="p-1.5 text-slate-400 hover:text-rose-500">
+                    <i data-lucide="minus-circle" class="w-4 h-4"></i>
+                </button>
+            `;
+            container.appendChild(row);
+            lucide.createIcons();
+            updateServiceTotal();
+        }
+
+        function updateServiceTotal() {
+            const prices = document.querySelectorAll('.part-price');
+            let total = 0;
+            prices.forEach(input => {
+                total += Number(input.value || 0);
+            });
+            document.getElementById('srv-total-display').textContent = formatRupiah(total);
+        }
+
+        function handleServiceSubmit(e) {
+            e.preventDefault();
+            const veh = getActiveVehicle();
+            const editId = document.getElementById('srv-edit-id').value;
+            const odo = Number(document.getElementById('srv-odo').value);
+            const resetOil = document.getElementById('srv-reset-oil').checked;
+            const resetRoutine = document.getElementById('srv-reset-routine').checked;
+
+            const parts = [];
+            document.querySelectorAll('.part-row').forEach(row => {
+                const name = row.querySelector('.part-name').value.trim();
+                const price = Number(row.querySelector('.part-price').value || 0);
+                if (name) parts.push({ name, price });
+            });
+
+            const totalCost = parts.reduce((sum, p) => sum + p.price, 0);
+
+            const serviceData = {
+                id: editId || ('s_' + Date.now()),
+                date: document.getElementById('srv-date').value,
+                odometer: odo,
+                workshop: document.getElementById('srv-workshop').value,
+                category: document.getElementById('srv-category').value,
+                resetOil,
+                resetRoutine,
+                parts,
+                totalCost
+            };
+
+            if (resetOil) veh.settings.lastOilOdo = odo;
+            if (resetRoutine) veh.settings.lastServiceOdo = odo;
+
+            if (editId) {
+                const idx = veh.serviceLogs.findIndex(s => s.id === editId);
+                if (idx !== -1) veh.serviceLogs[idx] = serviceData;
+                showToast('Rekap servis berhasil diperbarui!');
+            } else {
+                veh.serviceLogs.push(serviceData);
+                showToast('Rekap servis & sparepart tersimpan!');
+            }
+
+            saveData();
+            closeModal('modal-service');
+        }
+
+        function confirmDeleteService(id) {
+            openConfirmDialog('Hapus Catatan Servis?', 'Riwayat servis dan rincian sparepart ini akan dihapus.', () => {
+                const veh = getActiveVehicle();
+                veh.serviceLogs = veh.serviceLogs.filter(s => s.id !== id);
+                saveData();
+                showToast('Catatan servis dihapus');
+            });
+        }
+
+        // ==================== MULTI-VEHICLE GARAGE MANAGEMENT ====================
+        function openVehicleSwitcherModal() {
+            renderGarageLists();
+            document.getElementById('modal-garage-switcher').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function selectVehicle(vehId, closeAfter = false) {
+            store.activeVehicleId = vehId;
+            saveData();
+            if (closeAfter) closeModal('modal-garage-switcher');
+            const veh = getActiveVehicle();
+            showToast(`Beralih ke ${veh.settings.name}`);
+        }
+
+        function openAddVehicleModal() {
+            document.getElementById('form-add-vehicle').reset();
+            applyVehiclePreset();
+            document.getElementById('modal-add-vehicle').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function applyVehiclePreset() {
+            const type = document.getElementById('new-veh-type').value;
+            if (type === 'mobil') {
+                document.getElementById('new-veh-oil').value = 5000;
+                document.getElementById('new-veh-srv').value = 10000;
+                document.getElementById('new-veh-kml').value = 14;
+            } else {
+                document.getElementById('new-veh-oil').value = 2000;
+                document.getElementById('new-veh-srv').value = 4000;
+                document.getElementById('new-veh-kml').value = 42;
+            }
+        }
+
+        function handleAddVehicleSubmit(e) {
+            e.preventDefault();
+            const type = document.getElementById('new-veh-type').value;
+            const odo = Number(document.getElementById('new-veh-odo').value || 0);
+            const newVeh = {
+                id: 'veh_' + Date.now(),
+                settings: {
+                    type,
+                    name: document.getElementById('new-veh-name').value.trim(),
+                    plate: document.getElementById('new-veh-plate').value.trim().toUpperCase(),
+                    oilInterval: Number(document.getElementById('new-veh-oil').value),
+                    serviceInterval: Number(document.getElementById('new-veh-srv').value),
+                    targetKml: Number(document.getElementById('new-veh-kml').value),
+                    lastOilOdo: odo,
+                    lastServiceOdo: odo,
+                    stnkAnnualDate: document.getElementById('new-veh-stnk').value,
+                    stnk5YearDate: '',
+                    simType: type === 'mobil' ? 'SIM A' : 'SIM C',
+                    simExpiryDate: document.getElementById('new-veh-sim').value
+                },
+                fuelLogs: [],
+                serviceLogs: []
+            };
+
+            store.vehicles.push(newVeh);
+            store.activeVehicleId = newVeh.id;
+            saveData();
+            closeModal('modal-add-vehicle');
+            showToast(`${newVeh.settings.name} ditambahkan ke garasi!`);
+        }
+
+        function confirmDeleteActiveVehicle() {
+            if (store.vehicles.length <= 1) return;
+            const veh = getActiveVehicle();
+            openConfirmDialog(`Hapus ${veh.settings.name}?`, 'Seluruh riwayat BBM dan servis unit ini akan ikut terhapus.', () => {
+                store.vehicles = store.vehicles.filter(v => v.id !== veh.id);
+                store.activeVehicleId = store.vehicles[0].id;
+                saveData();
+                showToast('Unit kendaraan dihapus dari garasi');
+            });
+        }
+
+        // ==================== SETTINGS & GOOGLE SPREADSHEET ====================
+        function saveSettings(e) {
+            e.preventDefault();
+            const veh = getActiveVehicle();
+            veh.settings.type = document.getElementById('set-type').value;
+            veh.settings.name = document.getElementById('set-name').value.trim();
+            veh.settings.plate = document.getElementById('set-plate').value.trim().toUpperCase();
+            veh.settings.oilInterval = Number(document.getElementById('set-oil-interval').value);
+            veh.settings.serviceInterval = Number(document.getElementById('set-service-interval').value);
+            veh.settings.targetKml = Number(document.getElementById('set-target-kml').value);
+            veh.settings.stnkAnnualDate = document.getElementById('set-stnk-annual').value;
+            veh.settings.stnk5YearDate = document.getElementById('set-stnk-5year').value;
+            veh.settings.simType = document.getElementById('set-sim-type').value;
+            veh.settings.simExpiryDate = document.getElementById('set-sim-expiry').value;
+            store.globalSettings.whatsapp = document.getElementById('set-whatsapp').value.trim();
+            saveData();
+            showToast('Pengaturan kendaraan & pajak disimpan!');
+        }
+
+        function saveGasUrl() {
+            const url = document.getElementById('set-gas-url').value.trim();
+            store.globalSettings.gasUrl = url;
+            saveData();
+            if (url) {
+                syncWithGoogleSheets();
+            } else {
+                showToast('URL Spreadsheet dikosongkan (Mode Offline)');
+            }
+        }
+
+        async function syncWithGoogleSheets(silent = false) {
+            const url = store.globalSettings.gasUrl;
+            const syncBtnIcon = document.querySelector('#btn-sync-header svg, #btn-sync-header i');
+            if (!url) {
+                if (!silent) {
+                    switchTab('settings');
+                    showToast('Masukkan URL Web App Google Sheets terlebih dahulu');
+                }
+                return;
+            }
+
+            if (syncBtnIcon) syncBtnIcon.classList.add('animate-spin-slow');
+            if (!silent) showToast('Menyinkronkan ke Google Sheets...');
+            try {
+                // Strip heavy base64 images before sending to Google Sheets cell limit
+                const cleanPayload = {
+                    activeVehicleId: store.activeVehicleId,
+                    globalSettings: store.globalSettings,
+                    vehicles: store.vehicles.map(v => ({
+                        ...v,
+                        fuelLogs: v.fuelLogs.map(({ receiptImg, ...rest }) => rest)
+                    }))
+                };
+
+                await fetch(url, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(cleanPayload)
+                });
+
+                if (!silent) showToast('Tersinkronisasi ke Google Spreadsheet!');
+            } catch (err) {
+                if (!silent) showToast('Gagal sinkronisasi. Periksa URL Apps Script.');
+            } finally {
+                if (syncBtnIcon) setTimeout(() => syncBtnIcon.classList.remove('animate-spin-slow'), 600);
+            }
+        }
+
+        async function pullFromGoogleSheets() {
+            const url = document.getElementById('set-gas-url').value.trim() || store.globalSettings.gasUrl;
+            if (!url) {
+                showToast('Masukkan URL Web App Google Sheets terlebih dahulu');
+                return;
+            }
+
+            showToast('Mengambil data dari Google Sheets...');
+            try {
+                const res = await fetch(url);
+                const cloudData = await res.json();
+                if (cloudData && Array.isArray(cloudData.vehicles) && cloudData.vehicles.length > 0) {
+                    store = {
+                        activeVehicleId: cloudData.activeVehicleId || cloudData.vehicles[0].id,
+                        globalSettings: { ...store.globalSettings, ...cloudData.globalSettings, gasUrl: url },
+                        vehicles: cloudData.vehicles
+                    };
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+                    renderAll();
+                    showToast('Seluruh data garasi berhasil dipulihkan!');
+                } else {
+                    showToast('Belum ada cadangan data di Spreadsheet tersebut.');
+                }
+            } catch (err) {
+                showToast('Gagal menarik data. Pastikan akses Web App "Anyone".');
+            }
+        }
+
+        function exportToCSV() {
+            const veh = getActiveVehicle();
+            let csv = 'Kendaraan,Tipe,Tanggal,Odometer (km),Keterangan/Bengkel,Detail/Liter,Total Biaya (Rp)\n';
+            veh.fuelLogs.forEach(f => {
+                csv += `"${veh.settings.name}",BBM,${f.date},${f.odometer},"${f.type}","${f.liters} Liter",${f.cost}\n`;
+            });
+            veh.serviceLogs.forEach(s => {
+                const partsStr = s.parts.map(p => `${p.name}: Rp${p.price}`).join('; ');
+                csv += `"${veh.settings.name}",Servis,${s.date},${s.odometer},"${s.workshop} (${s.category})","${partsStr}",${s.totalCost}\n`;
+            });
+
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `Rekap_${veh.settings.name.replace(/\s+/g, '_')}_${veh.settings.plate.replace(/\s+/g, '_')}.csv`;
+            link.click();
+            showToast('File CSV berhasil diunduh!');
+        }
+
+        function confirmResetDemo() {
+            openConfirmDialog('Reset ke Data Demo?', 'Seluruh data garasi lokal saat ini akan diganti dengan data contoh bawaan.', () => {
+                localStorage.removeItem(STORAGE_KEY);
+                localStorage.removeItem(LEGACY_STORAGE_KEY);
+                store = loadStore();
+                renderAll();
+                showToast('Data demo berhasil dipulihkan');
+            });
+        }
+
+        // ==================== NOTIFICATIONS & WHATSAPP ====================
+        function triggerBrowserNotification() {
+            const veh = getActiveVehicle();
+            const stats = calculateAnalytics();
+            const msg = stats.alerts.length
+                ? stats.alerts.map(a => `${a.title}: ${a.desc}`).join(' | ')
+                : `Kendaraan ${veh.settings.name} dalam kondisi prima. Sisa oli ${stats.oilRemaining} km.`;
+
+            if (!('Notification' in window)) {
+                showToast('Browser tidak mendukung notifikasi sistem');
+                return;
+            }
+
+            Notification.requestPermission().then(permission => {
+                if (permission === 'granted') {
+                    new Notification(`Pengingat OtoLog — ${veh.settings.name}`, {
+                        body: msg
+                    });
+                    showToast('Notifikasi dikirim ke layar Anda!');
+                } else {
+                    showToast('Izin notifikasi ditolak browser');
+                }
+            });
+        }
+
+        function sendWhatsAppReminder() {
+            const veh = getActiveVehicle();
+            const stats = calculateAnalytics();
+            const s = veh.settings;
+            const alertSummary = stats.alerts.length
+                ? stats.alerts.map(a => `⚠️ *${a.title}*\n${a.desc}`).join('\n\n')
+                : `✅ Kondisi perawatan aman. Sisa ganti oli: ${stats.oilRemaining} km.`;
+
+            const docInfo = `\n📄 Pajak STNK: ${s.stnkAnnualDate ? formatDate(s.stnkAnnualDate) : '-'}\n🪪 ${s.simType || 'SIM'}: ${s.simExpiryDate ? formatDate(s.simExpiryDate) : '-'}`;
+
+            const text = `*LAPORAN & PENGINGAT KENDARAAN*\n` +
+                `Kendaraan: *${s.name}* (${s.plate})\n` +
+                `Odometer: *${stats.currentOdo.toLocaleString('id-ID')} km*\n` +
+                `Rata-rata BBM: *${stats.avgKml.toFixed(1)} km/L*` +
+                `${docInfo}\n\n` +
+                `${alertSummary}\n\n_Dikirim dari OtoLog_`;
+
+            const phone = (store.globalSettings.whatsapp || '').replace(/\D/g, '');
+            const waUrl = phone
+                ? `https://wa.me/${phone}?text=${encodeURIComponent(text)}`
+                : `https://wa.me/?text=${encodeURIComponent(text)}`;
+
+            window.open(waUrl, '_blank');
+        }
+
+        // ==================== NAVIGATION & HELPERS ====================
+        function switchTab(tabName) {
+            ['dashboard', 'fuel', 'service', 'settings'].forEach(t => {
+                document.getElementById(`view-${t}`).classList.add('hidden');
+                const navBtn = document.getElementById(`nav-${t}`);
+                navBtn.classList.remove('text-brand-600');
+                navBtn.classList.add('text-slate-400');
+            });
+
+            document.getElementById(`view-${tabName}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`nav-${tabName}`);
+            activeBtn.classList.remove('text-slate-400');
+            activeBtn.classList.add('text-brand-600');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function openQuickAddMenu() {
+            document.getElementById('modal-quick-add').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function openNotificationModal() {
+            document.getElementById('modal-notifications').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function openGasCodeModal() {
+            document.getElementById('modal-gas-code').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function openConfirmDialog(title, desc, onConfirm) {
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-desc').textContent = desc;
+            const actionBtn = document.getElementById('confirm-action-btn');
+            actionBtn.onclick = function () {
+                closeModal('modal-confirm');
+                onConfirm();
+            };
+            document.getElementById('modal-confirm').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+        }
+
+        function copyGasCode() {
+            const text = document.getElementById('gas-code-snippet').textContent;
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+            showToast('Kode Google Apps Script disalin!');
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = msg;
+            toast.classList.remove('opacity-0');
+            setTimeout(() => {
+                toast.classList.add('opacity-0');
+            }, 2600);
+        }
+
+        function formatRupiah(num) {
+            return 'Rp ' + Math.round(num || 0).toLocaleString('id-ID');
+        }
+
+        function formatDate(dateStr) {
+            if (!dateStr) return '-';
+            const d = new Date(dateStr);
+            return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+        }
+
+        function formatDateShort(dateStr) {
+            if (!dateStr) return '-';
+            const d = new Date(dateStr);
+            return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' });
+        }
+    </script>
+</body>
+</html>
